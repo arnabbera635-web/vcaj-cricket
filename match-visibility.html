@@ -1,0 +1,20 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07152d"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="vcaj-theme.css"><link rel="stylesheet" href="admin.css"><link rel="manifest" href="manifest.webmanifest"><title>ম্যাচ দেখানো / লুকানো — VCAJ Admin</title>
+<style>
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.g label{display:block;font-weight:700;font-size:13px}.g input,.g select{width:100%;font:inherit}.hide{display:none!important}.sec{margin-bottom:14px}.hint{font-size:13px;color:var(--muted)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sm{padding:7px 10px;font-size:13px}.warn{background:#fee2e2;color:#b91c1c}
+.rw{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.rw small{color:var(--muted)}.rw input[type=checkbox]{width:auto}
+.b{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;margin:2px 4px 0 0;background:#e2e8f0;color:#334155}.b.h{background:#fee2e2;color:#b91c1c}.b.v{background:#dcfce7;color:#166534}.b.l{background:#fef3c7;color:#92400e}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}.tile{padding:12px;border-radius:14px;background:linear-gradient(135deg,#0d2344,#17365f);color:#fff;text-align:center}.tile b{display:block;font-size:22px;color:#fbbf24}.tile span{font-size:12px;color:#cbd5e1}
+.note{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;font-size:13px;margin:8px 0}
+@media(max-width:700px){.rw{grid-template-columns:auto 1fr}.rw .rr{grid-column:1/-1}}
+</style></head>
+<body><header class="topbar"><a class="brand" href="index.html">VCAJ <span>Cricket</span></a><nav><a href="admin.html">Admin</a><a href="match-visibility.html">ম্যাচ দেখানো/লুকানো</a></nav></header>
+<main class="container"><section class="hero small"><div><p class="eyebrow">ADMIN</p><h1>👁️ ম্যাচ দেখানো / লুকানো</h1><p>যে ম্যাচ সবার পেজে দেখাতে চান না (অনুশীলন, ট্রায়াল ইত্যাদি) সেটা লুকান — যেকোনো সময় আবার দেখানো যায়</p></div></section>
+<section class="card" id="lg"><h2>🔐 Admin Login</h2><div class="g"><input id="em" type="email" placeholder="Admin email" autocomplete="username"><input id="pw2" type="password" placeholder="Password" autocomplete="current-password"><button id="lb">Login</button></div><p id="lm" class="muted"></p></section>
+<div id="app" class="hide">
+<section class="card sec"><div class="tiles" id="tiles"></div>
+<div class="note">ℹ️ লুকানো ম্যাচ <b>সবার পেজ (Home, Matches, Live, Archive, Scoreboard, Records, Awards, Stats, Head-to-Head, Analysis, Wagon, খেলোয়াড় পেজ)</b> থেকে সরে যায়, সঙ্গে ওই ম্যাচের রেকর্ড ও ম্যাচ-ভিত্তিক Award-ও। আপনি Admin পেজে সবই দেখতে থাকবেন। এটা শুধু <b>দেখানো</b> বন্ধ করে, ডেটা মোছে না। <br>⚠️ খেলোয়াড়ের <b>ক্যারিয়ার-টোটাল</b> (মোট রান, উইকেট ইত্যাদি) এতে বদলায় না, ওগুলো যোগফল হিসেবে জমা।</div>
+<div class="g"><label>দেখান<select id="flt"><option value="all">সব ম্যাচ</option><option value="shown">সবার পেজে দেখা যাচ্ছে</option><option value="hidden">লুকানো</option></select></label><label>খুঁজুন<input id="q" placeholder="দলের নাম"></label></div>
+<div class="acts" style="margin-top:10px"><button id="selAll" class="sm">দেখা সবগুলো বাছুন</button><button id="selNone" class="sm">বাছা বাতিল</button><button id="hideSel" class="sm warn">🙈 বাছাইগুলো লুকান</button><button id="showSel" class="sm">👁️ বাছাইগুলো দেখান</button><button id="reload" class="sm">🔄 আবার পড়ুন</button><span id="msg" class="muted"></span></div></section>
+<section class="card"><div id="list">লোড হচ্ছে…</div></section></div></main>
+<script type="module" src="match-visibility.js"></script><script src="vcaj-enhance.js" defer></script></body></html>
