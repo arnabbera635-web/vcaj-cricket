@@ -16,9 +16,9 @@
 <div id="app" class="hide">
 <section class="card sec noprint"><div class="g"><label>অনুমোদনের অপেক্ষা সীমা (দিন)<input id="o_days" type="number" min="1" value="3"></label><label>বড় খরচের সীমা (₹)<input id="o_big" type="number" min="1" value="5000"></label><label>শুরুর জমা (₹) — ক্যাশ বুকের জন্য<input id="o_open" type="number" value="0"></label></div>
 <div class="acts" style="margin-top:10px"><button id="run">🔄 অডিট চালান</button><span id="st" class="muted"></span></div><p class="hint">এই পেজ রসিদ, ভাউচার, দলের নিবন্ধন, সদস্য আর Activity Log একবার পড়ে মেলায়, তারপর কিছু বদলায় না। হাতে আসলে কত টাকা আছে, সেটা সিস্টেম জানে না — "মাধ্যম মিলান" ট্যাবে নিজে গুনে বসাবেন।</p></section>
-<div class="tabs noprint" id="tabs"><button data-t="sum" class="on">⚠️ সমস্যা ও সারাংশ</button><button data-t="cb">📒 ক্যাশ বুক</button><button data-t="rec">⚖️ মাধ্যম মিলান</button><button data-t="chk">🧾 যাচাইয়ের নথি</button></div>
+<div class="tabs noprint" id="tabs"><button data-t="sum" class="on">⚠️ সমস্যা ও সারাংশ</button><button data-t="cb">📒 ক্যাশ বুক</button><button data-t="rec">⚖️ মাধ্যম মিলান</button><button data-t="mem">👥 সদস্য চাঁদা</button><button data-t="who">🧾 কে কী বানাল</button><button data-t="chk">🧾 যাচাইয়ের নথি</button></div>
 <section class="card" id="rep"><div class="ph"><b id="phT"></b><br><span id="phS"></span></div>
-<div id="p_sum"></div><div id="p_cb" class="hide"></div><div id="p_rec" class="hide"></div><div id="p_chk" class="hide"></div>
+<div id="p_sum"></div><div id="p_cb" class="hide"></div><div id="p_rec" class="hide"></div><div id="p_mem" class="hide"></div><div id="p_who" class="hide"></div><div id="p_chk" class="hide"></div>
 <div class="sg"><div>অডিটর</div><div>কোষাধ্যক্ষ</div><div>সম্পাদক</div><div>সভাপতি</div></div></section>
 <p class="noprint"><button id="prt">🖨️ এই ট্যাব Print / PDF</button></p></div></main>
 <script type="module" src="audit.js"></script><script src="vcaj-enhance.js" defer></script></body></html>

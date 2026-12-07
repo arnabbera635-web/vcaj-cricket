@@ -1,3 +1,4 @@
+import {siteRoot,liveBlock} from "./site-link.js";
 import {STAMP} from "./vcaj-stamp.js";
 import {resolveRole,loginAny,roleMsg,can,newLogId,addLog,showRole,logLogin,logEvent} from "./vcaj-office.js";
 import {makePad,safeSig} from "./vcaj-sign.js";
@@ -14,7 +15,7 @@ let role=null,user=null;const who=()=>`${role.name||""} (${role.label})`;
 const base=location.origin+location.pathname;
 const today=()=>new Date().toISOString().slice(0,10);
 const fmtDate=d=>{try{return new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}catch{return d}};
-function msg(r){return `🏏 VCAJ — Payment Received ✅\n\nপ্রিয় ${r.name},\nআপনার ${money(r.amount)} (${T[r.type].bn}${r.purpose?" — "+r.purpose:""}) সফলভাবে গ্রহণ করা হয়েছে।\nRecept No: ${r.receiptNo}\nতারিখ: ${fmtDate(r.date)}\nমাধ্যম: ${r.method}\n\nযাচাই করুন: ${base}?v=${r.code}\n\nধন্যবাদ 🙏\nVivekananda Cricket Association of Jeliakhali`.replace("Recept","Receipt")}
+function msg(r){return `🏏 VCAJ — Payment Received ✅\n\nপ্রিয় ${r.name},\nআপনার ${money(r.amount)} (${T[r.type].bn}${r.purpose?" — "+r.purpose:""}) সফলভাবে গ্রহণ করা হয়েছে।\nRecept No: ${r.receiptNo}\nতারিখ: ${fmtDate(r.date)}\nমাধ্যম: ${r.method}\n\nযাচাই করুন: ${base}?v=${r.code}\n\n${liveBlock(siteRoot())}\n\nধন্যবাদ 🙏\nVivekananda Cricket Association of Jeliakhali`.replace("Recept","Receipt")}
 function phone91(p){let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d=d.slice(1);if(d.length===10)d="91"+d;return d.length>=11?d:""}
 function showReceipt(r){cur=r;$("rcCard").classList.remove("hide");
  $("receipt").innerHTML=`<h2>VIVEKANANDA CRICKET ASSOCIATION OF JELIAKHALI</h2><div class="sub">PAYMENT RECEIPT — ${esc(T[r.type].bn)}</div>
@@ -26,13 +27,35 @@ function showReceipt(r){cur=r;$("rcCard").classList.remove("hide");
  $("rcCard").scrollIntoView({behavior:"smooth"})}
 async function load(){
  const s=await getDocs(query(collection(db,"paymentReceipts"),orderBy("createdAtMs","desc")));rows=s.docs.map(d=>d.data());render()}
+/* ---- cancel (বাতিল) a wrong receipt: record stays, money is excluded everywhere, Admin only ---- */
+async function setMemberStatus(memberId){
+ try{const m=members.find(x=>x.id===memberId);if(!m)return;
+  const fee=parseInt(String(m.fee||"").replace(/[^\d]/g,""),10)||0,paid=rows.filter(r=>r.type==="member"&&r.memberId===memberId&&!r.voided).reduce((a,r)=>a+Number(r.amount||0),0);
+  const st=paid<=0?"বাকি":(fee&&paid>=fee?"পরিশোধিত":"আংশিক");
+  await updateDoc(doc(db,"members",memberId),{feeStatus:st});await setDoc(doc(db,"memberDirectory",memberId),{paymentStatus:st},{merge:true});m.feeStatus=st;return st}catch(e){}}
+async function voidR(code,on){
+ const r=rows.find(x=>x.code===code);if(!r||!role||role.kind!=="admin")return;
+ let reason="";
+ if(on){reason=(prompt(`${r.receiptNo} (${money(r.amount)}) বাতিল করছেন।\nকেন বাতিল — কারণ লিখুন (বাধ্যতামূলক):`)||"").trim();if(reason.length<3){alert("কারণ লিখতে হবে (কমপক্ষে ৩ অক্ষর)");return}}
+ else if(!confirm(`${r.receiptNo} আবার চালু করবেন?`))return;
+ const lid=newLogId(),wb=writeBatch(db),now=Date.now();
+ const upd=on?{voided:true,voidReason:reason,voidedAtMs:now,voidedBy:who(),voidedByUid:user.uid,logId:lid}:{voided:false,voidReason:"",restoredAtMs:now,restoredBy:who(),logId:lid};
+ wb.update(doc(db,"paymentReceipts",code),upd);
+ wb.update(doc(db,"receiptChecks",code),{voided:on});
+ addLog(wb,role,user,{id:lid,action:on?"receipt.void":"receipt.unvoid",col:"paymentReceipts",docId:code,summary:`${r.receiptNo} • ${T[r.type]?.bn||""} • ${r.name} • ${money(r.amount)}${on?" • কারণ: "+reason:""}`,before:{voided:!!r.voided}});
+ try{await wb.commit();rows=rows.map(x=>x.code===code?{...x,...upd}:x);
+  let extra="";if(r.type==="member"&&r.memberId&&confirm("এই সদস্যের চাঁদার স্ট্যাটাসও বাকি রসিদ অনুযায়ী আবার হিসাব করে বদলাব?")){const st=await setMemberStatus(r.memberId);if(st)extra=` — সদস্যের স্ট্যাটাস এখন "${st}"`}
+  $("saveMsg").textContent=(on?"❌ রসিদ বাতিল হয়েছে":"↩️ রসিদ আবার চালু হয়েছে")+extra;render()
+ }catch(e){alert("সম্ভব হয়নি: "+(e.code==="permission-denied"?"অনুমতি নেই — Admin হিসেবে Login আছে কি?":e.message))}}
 function render(){
  const f=$("fType").value,q=$("fSearch").value.trim().toLowerCase();
  const list=rows.filter(r=>(!f||r.type===f)&&(!q||[r.name,r.phone,r.receiptNo].join(" ").toLowerCase().includes(q)));
- const sum=t=>rows.filter(r=>r.type===t).reduce((a,r)=>a+Number(r.amount||0),0);
+ const sum=t=>rows.filter(r=>r.type===t&&!r.voided).reduce((a,r)=>a+Number(r.amount||0),0);
  $("tiles").innerHTML=[["মোট",sum("member")+sum("donation")+sum("sponsor")],["Member চাঁদা",sum("member")],["অনুদান",sum("donation")],["Sponsor",sum("sponsor")]].map(x=>`<div class="tile"><b>${money(x[1])}</b><span>${x[0]}</span></div>`).join("");
- $("list").innerHTML=list.length?`<div class="table-wrap"><table><tr><th>Receipt</th><th>তারিখ</th><th>নাম</th><th>ধরন</th><th>টাকা</th><th></th></tr>${list.map(r=>`<tr><td>${esc(r.receiptNo)}</td><td>${esc(fmtDate(r.date))}</td><td>${esc(r.name)}</td><td>${esc(T[r.type]?.bn)}</td><td><b>${money(r.amount)}</b></td><td><button data-c="${esc(r.code)}">দেখুন / পাঠান</button> <button data-e="${esc(r.code)}">✏️ সম্পাদনা</button></td></tr>`).join("")}</table></div>`:"<p class='muted'>কোনো receipt নেই।</p>";
+ $("list").innerHTML=list.length?`<div class="table-wrap"><table><tr><th>Receipt</th><th>তারিখ</th><th>নাম</th><th>ধরন</th><th>টাকা</th><th></th></tr>${list.map(r=>`<tr><td${r.voided?' style="text-decoration:line-through;opacity:.55"':""}>${esc(r.receiptNo)}</td><td${r.voided?' style="text-decoration:line-through;opacity:.55"':""}>${esc(fmtDate(r.date))}</td><td${r.voided?' style="text-decoration:line-through;opacity:.55"':""}>${esc(r.name)}${r.voided?`<br><small style="color:#b91c1c;font-weight:800">❌ বাতিল${r.voidReason?" — "+esc(r.voidReason):""}</small>`:""}</td><td>${esc(T[r.type]?.bn)}</td><td${r.voided?' style="text-decoration:line-through;opacity:.55"':""}><b>${money(r.amount)}</b></td><td><button data-c="${esc(r.code)}">দেখুন / পাঠান</button> ${r.voided?"":`<button data-e="${esc(r.code)}">✏️ সম্পাদনা</button>`}${role&&role.kind==="admin"?(r.voided?` <button data-u="${esc(r.code)}">↩️ ফিরিয়ে আনুন</button>`:` <button data-x="${esc(r.code)}">❌ বাতিল</button>`):""}</td></tr>`).join("")}</table></div>`:"<p class='muted'>কোনো receipt নেই।</p>";
  $("list").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>showReceipt(rows.find(r=>r.code===b.dataset.c)));
+ $("list").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>voidR(b.dataset.x,true));
+ $("list").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>voidR(b.dataset.u,false));
  $("list").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>startEdit(b.dataset.e));if(role&&!can(role,"receiptEdit"))$("list").querySelectorAll("[data-e]").forEach(b=>b.remove())}
 function setType(t){type=t;document.querySelectorAll("#types button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
  $("memberPick").classList.toggle("hide",t!=="member");$("nameLbl").textContent=t==="sponsor"?"Sponsor / সংস্থার নাম *":"নাম *";$("purpose").placeholder=T[t].p}
@@ -84,7 +107,7 @@ $("date").value=today();
 // public verification
 const v=new URLSearchParams(location.search).get("v");
 if(v){$("verifyBox").classList.remove("hide");$("loginBox").classList.add("hide");
- getDoc(doc(db,"receiptChecks",v.trim())).then(s=>{$("verifyOut").innerHTML=s.exists()?(x=>`<p style="color:#16a34a;font-weight:800">✓ এটি VCAJ-এর অফিসিয়াল Receipt</p><p><b>${esc(x.receiptNo)}</b><br>${esc(x.name)} — <b>${money(x.amount)}</b><br>${esc(T[x.type]?.bn)} • ${esc(fmtDate(x.date))} • ${esc(x.method)}</p>`)(s.data()):'<p style="color:#d64545;font-weight:800">✗ এই কোডের কোনো Receipt পাওয়া যায়নি।</p>'}).catch(()=>{$("verifyOut").textContent="যাচাই করা যায়নি, পরে চেষ্টা করুন।"})}
+ getDoc(doc(db,"receiptChecks",v.trim())).then(s=>{$("verifyOut").innerHTML=s.exists()?(x=>x.voided?`<p style="color:#d64545;font-weight:800">❌ এই Receipt বাতিল করা হয়েছে — এটি আর বৈধ নয়।</p><p><b>${esc(x.receiptNo)}</b></p>`:`<p style="color:#16a34a;font-weight:800">✓ এটি VCAJ-এর অফিসিয়াল Receipt</p><p><b>${esc(x.receiptNo)}</b><br>${esc(x.name)} — <b>${money(x.amount)}</b><br>${esc(T[x.type]?.bn)} • ${esc(fmtDate(x.date))} • ${esc(x.method)}</p>`)(s.data()):'<p style="color:#d64545;font-weight:800">✗ এই কোডের কোনো Receipt পাওয়া যায়নি।</p>'}).catch(()=>{$("verifyOut").textContent="যাচাই করা যায়নি, পরে চেষ্টা করুন।"})}
 else onAuthStateChanged(auth,async u=>{user=u;role=u?await resolveRole(u):null;if(u&&role&&role.kind==="none"){$("loginMsg").textContent=roleMsg(role);await signOut(auth);return}
  const ok=!!role;$("loginBox").classList.toggle("hide",ok);$("app").classList.toggle("hide",!ok);
  if(ok){showRole(role,$("roleBar"));logLogin(role,u);$("formCard").classList.toggle("hide",!(can(role,"receiptNew")||can(role,"receiptEdit")));const uc=$("upiId").closest(".card");if(uc)uc.classList.toggle("hide",!can(role,"receiptNew"))}
@@ -97,3 +120,4 @@ $("upiBtn").onclick=()=>{const id=$("upiId").value.trim();if(!/^[\w.\-]{2,}@[\w]
  const box=$("upiQr");box.innerHTML="";if(!window.QRCode){box.textContent="QR লাইব্রেরি লোড হয়নি — ইন্টারনেট চেক করুন";return}
  new QRCode(box,{text:u,width:220,height:220});const c=document.createElement("div");c.innerHTML=`<b>VCAJ — ${esc(id)}</b>${a?`<br>${money(a)}`:""}<br><small>যেকোনো UPI অ্যাপ দিয়ে স্ক্যান করুন</small>`;box.appendChild(c);$("upiPrint").classList.remove("hide")};
 $("upiPrint").onclick=()=>{document.body.classList.add("pr-qr");print();setTimeout(()=>document.body.classList.remove("pr-qr"),600)};
+{const _sr=showReceipt;showReceipt=function(r){_sr(r);if(r&&r.voided&&$("receipt"))$("receipt").insertAdjacentHTML("afterbegin",`<div style="margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fee2e2;color:#991b1b;font-weight:800;text-align:center">❌ বাতিল রসিদ${r.voidReason?" — "+esc(r.voidReason):""} (এটি আর বৈধ নয়)</div>`)}}

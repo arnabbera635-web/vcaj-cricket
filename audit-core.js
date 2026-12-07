@@ -19,7 +19,7 @@ const lbl=r=>`${r.receiptNo||r.code} — ${r.name||r.payer||""} ${money(r.amount
 /* ---------------- the checks ---------------- */
 export function runAudit(D,opts={}){
  const o={today:new Date().toISOString().slice(0,10),pendingDays:3,bigAmount:5000,nowMs:Date.now(),...opts};
- const R=D.receipts||[],K=D.desk||[],V=D.vouchers||[],G=D.regs||[],M=D.members||[],logIds=new Set((D.logs||[]).map(l=>l.id));
+ const allR=D.receipts||[],allV=D.vouchers||[],R=allR.filter(r=>!r.voided),K=D.desk||[],V=allV.filter(v=>!v.voided),G=D.regs||[],M=D.members||[],logIds=new Set((D.logs||[]).map(l=>l.id));
  const issues=[],add=(id,sev,area,title,items,link,note)=>{if(items&&items.length)issues.push({id,sev,area,title,items,link:link||"",note:note||""})};
  // 1) numbering of receipts and vouchers
  const seqCheck=(list,numKey,area,link)=>{
@@ -31,7 +31,7 @@ export function runAudit(D,opts={}){
   const gaps=[];
   for(const [k,a] of Object.entries(by)){const have=new Set(a.map(x=>x.seq)),mx=Math.max(...have),miss=[];for(let i=1;i<=mx;i++)if(!have.has(i))miss.push(String(i).padStart(4,"0"));if(miss.length)gaps.push(`${k} — নেই: ${miss.slice(0,12).join(", ")}${miss.length>12?" …":""}`)}
   add("gap-no-"+numKey,"warn",area,"নম্বরে ফাঁক (কোনো রসিদ/ভাউচার হারিয়েছে বা মোছা হয়েছে?)",gaps,link)};
- seqCheck(R,"receiptNo","রসিদ","receipts.html");seqCheck(V,"voucherNo","ভাউচার","vouchers.html");
+ seqCheck(allR,"receiptNo","রসিদ","receipts.html");seqCheck(allV,"voucherNo","ভাউচার","vouchers.html"); // cancelled numbers still count, so a cancelled receipt is never mistaken for a missing one
  // 2) probable double entries
  const dupGroup=(list,keyFn,area,link,title)=>{const g={};for(const r of list){const k=keyFn(r);if(k)(g[k]||(g[k]=[])).push(r)}
   add("dupent-"+area,"warn",area,title,Object.values(g).filter(a=>a.length>1).map(a=>a.map(x=>x.receiptNo||x.voucherNo||x.code||x.id).join(" ও ")+` — একই নাম, টাকা (${money(a[0].amount??a[0].total)}) ও তারিখ`),link,"সত্যিই দুটো আলাদা লেনদেন হলে এটা উপেক্ষা করতে পারেন।")};
@@ -72,14 +72,19 @@ export function runAudit(D,opts={}){
  if(D.logsComplete){
   const miss=(list,area,fmt)=>add("nolog-"+area,"warn",area,"Activity Log-এ এন্ট্রি পাওয়া যায়নি",list.filter(x=>x.logId&&!logIds.has(x.logId)).map(fmt),"activity-log.html","লগ ছাড়া সেভ হয়েছে — কেউ নিয়ম এড়িয়ে লিখে থাকতে পারেন।");
   miss(R,"রসিদ",x=>lbl(x));miss(V,"ভাউচার",vlbl)}
+ const vlx=(x,no)=>`${no} — ${x.name||x.payee||""} ${money(x.amount??x.total)} — কারণ: ${(x.voidReason||"").trim()||"(লেখা নেই)"} — ${x.voidedBy||"?"}`;
+ add("void-noreason","error","বাতিল","বাতিল করা হয়েছে অথচ কারণ লেখা নেই",[...allR.filter(r=>r.voided&&!(r.voidReason||"").trim()).map(r=>vlx(r,r.receiptNo)),...allV.filter(v=>v.voided&&!(v.voidReason||"").trim()).map(v=>vlx(v,v.voucherNo))],"receipts.html");
+ add("void-approved","warn","বাতিল","অনুমোদিত ভাউচার বাতিল করা হয়েছে",allV.filter(v=>v.voided&&v.status==="approved").map(v=>vlx(v,v.voucherNo)),"vouchers.html","অনুমোদনের পরে বাতিল হয়েছে — কারণটা ভালো করে দেখে নিন।");
+ add("voided-list","info","বাতিল","বাতিল করা রসিদ ও ভাউচার (সব)",[...allR.filter(r=>r.voided).map(r=>vlx(r,r.receiptNo)),...allV.filter(v=>v.voided).map(v=>vlx(v,v.voucherNo))],"activity-log.html","বাতিল এন্ট্রি মোট আয়-ব্যয় ও ক্যাশ বুক থেকে বাদ। কে, কখন, কেন বাতিল করলেন তা Activity Log-এও আছে।");
  const order={error:0,warn:1,info:2};issues.sort((a,b)=>order[a.sev]-order[b.sev]);
  const income=cashIncome(D,o).reduce((a,e)=>a+e.in,0),expense=V.filter(v=>v.status!=="rejected").reduce((a,v)=>a+num(v.total),0);
  return{issues,counts:{error:issues.filter(i=>i.sev==="error").length,warn:issues.filter(i=>i.sev==="warn").length,info:issues.filter(i=>i.sev==="info").length},income,expense,
   checked:{receipts:R.length,desk:K.length,vouchers:V.length,regs:G.length,members:M.length}}}
 
 /* ---------------- cash book ---------------- */
+const liveOnly=D=>({...D,receipts:(D.receipts||[]).filter(r=>!r.voided),vouchers:(D.vouchers||[]).filter(v=>!v.voided)});
 export function cashIncome(D,o={}){
- const E=[];
+ D=liveOnly(D);const E=[];
  for(const r of D.receipts||[])E.push({date:r.date||"",desc:`${TYPE_LABEL[r.type]||r.type} — ${r.name} (${r.receiptNo||r.code})`,method:methodOf(r.method),in:num(r.amount),out:0,src:"receipt",ref:r.code});
  const reg=registryOf(D.regs||[]);
  for(const k of D.desk||[]){const c=classify(k,reg);if(!c.counted)continue;E.push({date:/^\d{4}-\d{2}-\d{2}$/.test(k.paymentDate||"")?k.paymentDate:(k.issuedAtMs?dayOf(k.issuedAtMs):""),desc:`টিম রসিদ — ${k.payer} (${k.category||""})`,method:methodOf(k.method),in:num(k.amount),out:0,src:"desk",ref:k.code})}
@@ -88,7 +93,7 @@ export function cashIncome(D,o={}){
   else if(num(g.totalPaid)>0)E.push({date:"",desc:`Team Registration — ${g.teamName} (ইতিহাস নেই)`,method:"অজানা",in:num(g.totalPaid),out:0,src:"reg",ref:g.id})}
  return E}
 export function buildCashBook(D,opts={}){
- const rows=[...cashIncome(D,opts)];
+ D=liveOnly(D);const rows=[...cashIncome(D,opts)];
  for(const v of D.vouchers||[]){if(v.status==="rejected")continue;rows.push({date:v.date||"",desc:`${v.cat} — ${v.payee} (${v.voucherNo})${v.status==="pending"?" ⏳ অনুমোদন বাকি":""}`,method:methodOf(v.method),in:0,out:num(v.total),src:"voucher",ref:v.id})}
  const dated=rows.filter(r=>r.date).sort((a,b)=>a.date.localeCompare(b.date)||(b.in>0)-(a.in>0)||a.desc.localeCompare(b.desc));
  let bal=num(opts.opening);const out=dated.map(r=>({...r,bal:bal+=r.in-r.out}));
@@ -100,3 +105,30 @@ export function reconcile(book,counted={}){
  for(const r of book.rows){const k=m[r.method]?r.method:"অজানা";m[k].in+=r.in;m[k].out+=r.out}
  return METHODS.map(k=>{const x=m[k],bal=x.in-x.out,c=counted[k];return{...x,bal,counted:c===undefined||c===""?null:num(c),diff:c===undefined||c===""?null:num(c)-bal}})}
 export const csvOf=rows=>"\ufeff"+rows.map(a=>a.map(x=>`"${String(x??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+
+/* ---------------- member subscription (চাঁদা) ledger ---------------- */
+export function memberLedger(D){
+ const R=(D.receipts||[]).filter(r=>r.type==="member"&&!r.voided),by={};
+ R.forEach(r=>{if(r.memberId)(by[r.memberId]||(by[r.memberId]=[])).push(r)});
+ const feeOf=m=>num(String(m.fee??"").replace(/[^\d]/g,""));
+ const rows=(D.members||[]).map(m=>{
+  const rs=by[m.id]||[],paid=rs.reduce((a,r)=>a+num(r.amount),0),fee=feeOf(m),st=m.feeStatus||"বাকি";
+  let flag="";
+  if(!fee)flag="চাঁদা ধার্য নেই";
+  else if(st==="পরিশোধিত"&&!rs.length)flag="'পরিশোধিত' অথচ রসিদ নেই";
+  else if(st==="পরিশোধিত"&&paid<fee)flag="'পরিশোধিত' কিন্তু রসিদের টাকা কম";
+  else if(st==="বাকি"&&paid>0)flag="রসিদ আছে অথচ 'বাকি'";
+  else if(paid>fee)flag="ধার্যের চেয়ে বেশি জমা";
+  return{id:m.id,name:m.name||m.id,fee,paid,due:Math.max(0,fee-paid),over:Math.max(0,paid-fee),status:st,count:rs.length,flag}})
+  .sort((a,b)=>(b.flag?1:0)-(a.flag?1:0)||b.due-a.due||a.name.localeCompare(b.name));
+ const expected=rows.reduce((a,r)=>a+r.fee,0),collected=rows.reduce((a,r)=>a+r.paid,0),unlinked=R.filter(r=>!r.memberId).reduce((a,r)=>a+num(r.amount),0);
+ return{rows,expected,collected,due:rows.reduce((a,r)=>a+r.due,0),unlinked,unlinkedCount:R.filter(r=>!r.memberId).length,
+  pct:expected?Math.round(Math.min(collected,expected)*100/expected):0,flagged:rows.filter(r=>r.flag&&r.flag!=="চাঁদা ধার্য নেই").length,noFee:rows.filter(r=>!r.fee).length}}
+
+/* ---------------- who created / approved / cancelled what ---------------- */
+export function byCreator(D){
+ const P={},get=n=>P[n]||(P[n]={name:n||"(অজানা)",rc:0,rcTotal:0,vc:0,vcTotal:0,voided:0,didVoid:0,edits:0,approved:0,approvedTotal:0});
+ for(const r of D.receipts||[]){const p=get(r.createdBy||"");if(r.voided){p.voided++;get(r.voidedBy||"").didVoid++}else{p.rc++;p.rcTotal+=num(r.amount)}p.edits+=num(r.editCount)}
+ for(const v of D.vouchers||[]){const p=get(v.createdBy||"");if(v.voided){p.voided++;get(v.voidedBy||"").didVoid++}else if(v.status!=="rejected"){p.vc++;p.vcTotal+=num(v.total)}p.edits+=num(v.editCount);
+  if(v.status==="approved"&&!v.voided&&v.reviewedByName){const a=get(v.reviewedByName);a.approved++;a.approvedTotal+=num(v.total)}}
+ return Object.values(P).sort((a,b)=>(b.rcTotal+b.vcTotal+b.approvedTotal)-(a.rcTotal+a.vcTotal+a.approvedTotal))}
