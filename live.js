@@ -48,7 +48,7 @@ function powerplayBanner(m){
  if(overNow<start && m.status==='LIVE') return `<section class="powerplay-banner pp-upcoming" aria-live="polite"><div><div class="pp-kicker">POWERPLAY</div><div class="pp-title">Powerplay শুরু হবে Over ${start}-এ</div><div class="pp-sub">নির্ধারিত Powerplay: Over ${start}–${end}</div></div><span class="pp-badge">UPCOMING</span></section>`;
  return `<section class="powerplay-banner pp-ended"><div><div class="pp-kicker">POWERPLAY</div><div class="pp-title">Powerplay শেষ</div><div class="pp-sub">নির্ধারিত ওভার ${start}–${end} • Powerplay Runs: ${runs}</div></div><span class="pp-badge">COMPLETED</span></section>`;
 }
-function render(m){
+function render(m){window.__vcajLive=m||null;try{window.dispatchEvent(new CustomEvent('vcaj-live',{detail:m||null}))}catch(e){}
  if(!m){box.innerHTML='<div class="empty">এই মুহূর্তে কোনো Live Match নেই।</div>';return}
  const target=num(m.target); const remaining=Math.max(0,num(m.maxOvers)*6-num(m.legalBalls)); const rrr=target&&remaining?Math.max(0,(target-num(m.score))/(remaining/6)):0;
  const striker=(m.players||[]).find(p=>p.id===m.striker); const non=(m.players||[]).find(p=>p.id===m.nonStriker); const bowler=(m.bowlers||[]).find(p=>p.id===m.bowler);
