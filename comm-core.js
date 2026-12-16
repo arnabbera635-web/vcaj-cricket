@@ -117,3 +117,42 @@ export function timeline(m,extras={},filter="all"){
  const list=items.filter(x=>filter==="all"||(x.type==="over"?false:f(x))||(filter==="hi"&&x.type==="over"));
  return list.sort((a,b)=>String(b.at).localeCompare(String(a.at))||b.i-a.i)}
 export const overLine=O=>`${O.balls.map(b=>b.chip.t==="0"?"•":b.chip.t).join(" ")}`;
+
+/* ---------- batter & bowler figures, straight from the deliveries ---------- */
+export function figures(I){
+ const bat={},bowl={};
+ const B=n=>bat[n]||(bat[n]={name:n,runs:0,balls:0,fours:0,sixes:0,out:false,how:""});
+ const W=n=>bowl[n]||(bowl[n]={name:n,balls:0,runs:0,wickets:0});
+ for(const e of I.events){
+  const bt=e.batterName||"",bw=e.bowlerName||"";
+  if(e.type==="run"){const b=B(bt),r=num(e.batterRuns);b.runs+=r;b.balls++;if(r===4)b.fours++;if(r>=6)b.sixes++}
+  else if(e.type==="noBall"){const b=B(bt),r=num(e.batterRuns);b.runs+=r;b.balls++;if(r===4)b.fours++;if(r>=6)b.sixes++}
+  else if(e.type==="bye"||e.type==="legBye"){B(bt).balls++}
+  else if(e.type==="wicket"){B(bt).balls++;const o=B(e.dismissedBatter||bt);o.out=true;o.how=e.dismissalType||""}
+  if(bw){const w=W(bw);if(isLegal(e))w.balls++;w.runs+=num(e.bowlerRuns);if(e.type==="wicket"&&e.bowlerWicket)w.wickets++}}
+ const bats=Object.values(bat).filter(b=>b.name).sort((a,b)=>b.runs-a.runs||a.balls-b.balls);
+ const bowls=Object.values(bowl).filter(b=>b.name).sort((a,b)=>b.wickets-a.wickets||a.runs-b.runs||b.balls-a.balls);
+ return{bats,bowls}}
+export const teamOf=(m,I)=>{const h=(m?.inningsHistory||[]).find(x=>(x.inningsNo||0)===I.no&&!!x.superOver===I.superOver);return h?.battingTeam||(m?.inningsNo===I.no&&!!m?.superOver===I.superOver?m?.battingTeam:"")||""};
+const ovs=b=>`${Math.floor(b/6)}.${b%6}`;
+/* ---------- an automatic Bangla match report: ONLY numbers and names that were actually scored ---------- */
+export function matchReport(m){
+ const L=innings(m).filter(i=>!i.superOver),paras=[];
+ if(!L.length)return{title:"",paragraphs:[],facts:{}};
+ const N=toBn,facts={innings:[]};
+ L.forEach((I,idx)=>{
+  const F=figures(I),team=teamOf(m,I)||`ইনিংস ${N(I.no)}`,tb=F.bats[0],bw=F.bowls[0];
+  let p=`${team} ${idx===0?"প্রথমে ব্যাট করে":"জবাবে ব্যাট করে"} ${N(ovs(I.legalBalls))} ওভারে ${N(I.score)}/${N(I.wickets)} রান করে।`;
+  if(tb&&tb.runs>0)p+=` সর্বোচ্চ ${N(tb.runs)}${tb.out?"":"*"} রান ${tb.name}-এর (${N(tb.balls)} বলে${tb.fours?`, ${N(tb.fours)}টি চার`:""}${tb.sixes?`${tb.fours?" ও":","} ${N(tb.sixes)}টি ছক্কা`:""})।`;
+  const second=F.bats.filter(b=>b.name!==tb?.name&&b.runs>=10)[0];
+  if(second)p+=` ${second.name} করেন ${N(second.runs)}${second.out?"":"*"} (${N(second.balls)} বলে)।`;
+  if(bw&&bw.wickets>0)p+=` বিপক্ষের সফল বোলার ${bw.name} — ${N(bw.wickets)}টি উইকেট ${N(bw.runs)} রানে (${N(ovs(bw.balls))} ওভার)।`;
+  paras.push(p);
+  const best=[...I.overs].sort((a,b)=>b.runs-a.runs)[0];
+  facts.innings.push({team,score:I.score,wickets:I.wickets,top:tb&&{name:tb.name,runs:tb.runs,balls:tb.balls},bowler:bw&&{name:bw.name,wickets:bw.wickets,runs:bw.runs},bestOver:best&&{no:best.no,runs:best.runs},fours:I.stats.fours,sixes:I.stats.sixes,dotPct:I.stats.dotPct});
+  if(best&&best.runs>=8)paras.push(`${team}-এর ইনিংসে সবচেয়ে বেশি রান উঠেছে ${N(best.no)} নম্বর ওভারে (${N(best.runs)} রান)। মোট ${N(I.stats.fours)}টি চার ও ${N(I.stats.sixes)}টি ছক্কা, আর ${N(I.stats.dotPct)}% বল ডট ছিল।`);
+  else paras.push(`${team}-এর ইনিংসে মোট ${N(I.stats.fours)}টি চার ও ${N(I.stats.sixes)}টি ছক্কা হয়েছে, ${N(I.stats.dotPct)}% বল ডট ছিল।`)});
+ if(m.status==="COMPLETED"&&m.resultText)paras.push(`ফলাফল: ${m.resultText}`);
+ else if(m.status==="LIVE"&&num(m.target)>0)paras.push(`ম্যাচ চলছে — জিততে টার্গেট ${N(m.target)} রান।`);
+ else if(m.status==="LIVE")paras.push("ম্যাচ চলছে — এটি এখন পর্যন্ত রিপোর্ট।");
+ return{title:`${m.team1Name||""} বনাম ${m.team2Name||""}`,paragraphs:paras,facts}}
