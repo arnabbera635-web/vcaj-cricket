@@ -58,6 +58,7 @@
  </div>
 </section>
 
+<section class="card hidden" id="loginCard" style="max-width:520px;margin:16px auto;padding:16px"><h2>🔐 স্কোরার লগইন</h2><p class="muted">Admin হলে ইমেইল, স্কোরার সদস্য হলে আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিন।</p><input id="email" placeholder="ইমেইল বা মোবাইল নম্বর" autocomplete="username" style="width:100%;margin:6px 0"><input id="password" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;margin:6px 0"><button id="loginBtn" type="button">Login</button><p id="loginMsg" class="muted"></p></section>
 <section class="card" id="scorerApp">
  <div class="stat-grid">
   <div class="stat-box"><span>Batting</span><strong id="battingTeam">—</strong></div>
@@ -127,10 +128,7 @@
 </div>
 
 <script type="module">
-import {guardAdmin,bindLogout} from "./admin.js";
-await guardAdmin();
-bindLogout();
-await import("./scorer.js?v=superfix2");
+import {bindLogout} from "./admin.js"; bindLogout(); await import("./scorer.js?v=member1");
 </script>
   <script src="vcaj-enhance.js" defer></script>
 </body>

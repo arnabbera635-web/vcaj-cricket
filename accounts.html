@@ -3,23 +3,35 @@
 <title>VCAJ — Accounts</title><link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="vcaj-theme.css">
   <meta name="theme-color" content="#07152d"><link rel="stylesheet" href="admin.css">  <link rel="manifest" href="manifest.webmanifest">
-</head>
+<style>.hide{display:none!important}</style></head>
 <body class="auth-pending"><header class="topbar"><a class="brand" href="admin.html">← ADMIN PANEL</a></header>
-<main class="wrap">
-<section class="card"><div class="admin-toolbar"><div><h1>💰 ACCOUNTS / হিসেব</h1><p class="muted">Team registration payment overview</p></div><button data-logout>Logout</button></div></section>
-<section class="card"><div class="stat-grid">
+<section class="card hide" id="acLogin" style="max-width:520px;margin:16px auto;padding:16px"><h2>🔐 হিসাব দেখতে Login করুন</h2><p class="muted">Admin হলে ইমেইল, পদাধিকারী হলে আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিন।</p><input id="acEm" placeholder="ইমেইল বা মোবাইল নম্বর" autocomplete="username" style="width:100%;margin:6px 0"><input id="acPw" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;margin:6px 0"><button id="acBtn" type="button">Login</button><p id="acMsg" class="muted"></p></section>
+<main class="wrap hide" id="acApp">
+<section class="card"><div class="admin-toolbar"><div><h1>💰 ACCOUNTS / হিসেব</h1><p class="muted">Team registration payment overview</p><p id="acRole" class="muted"></p></div><button data-logout>Logout</button></div></section>
+<section class="card" id="acTotals"></section> <section class="card"><div class="stat-grid">
 <div class="stat-box"><span>Registrations</span><strong id="regCount">0</strong></div>
 <div class="stat-box"><span>Expected</span><strong id="expected">₹0</strong></div>
 <div class="stat-box"><span>Paid</span><strong id="paid">₹0</strong></div>
 <div class="stat-box"><span>Due</span><strong id="due">₹0</strong></div>
 </div></section>
-<section class="card"><div class="admin-actions"><button id="refreshAccounts">Refresh</button><button id="exportAccounts">Export CSV</button><a href="receipts.html"><button type="button">🧾 Receipts</button></a><a href="vouchers.html"><button type="button">📑 Vouchers</button></a><a href="office-bearers.html"><button type="button">🏛️ পদাধিকারী</button></a><a href="activity-log.html"><button type="button">🕵️ Activity Log</button></a><a href="member-tools.html"><button type="button">🔔 বকেয়া / 🪪 ID Card</button></a><a href="dues.html"><button type="button">🔔 বকেয়া</button></a></div><div id="accountsTable"></div></section>
+<section class="card"><div class="admin-actions"><button id="refreshAccounts">Refresh</button><button id="exportAccounts">Export CSV</button><a href="receipts.html"><button type="button">🧾 Receipts</button></a><a href="vouchers.html"><button type="button">📑 Vouchers</button></a><a href="office-bearers.html" data-admin-only><button type="button">🏛️ পদাধিকারী</button></a><a href="activity-log.html" data-admin-only><button type="button">🕵️ Activity Log</button></a><a href="member-tools.html" data-admin-only><button type="button">🔔 বকেয়া / 🪪 ID Card</button></a><a href="dues.html" data-admin-only><button type="button">🔔 বকেয়া</button></a></div><div id="accountsTable"></div></section>
 </main>
 <script type="module">
-import {guardAdmin,bindLogout} from "./admin.js";
-await guardAdmin();
-bindLogout();
-await import("./accounts.js?v=4");
+import {auth,onAuthStateChanged,signOut} from "./firebase.js";
+import {resolveRole,loginAny,roleMsg,showRole,logLogin} from "./vcaj-office.js";
+const $=id=>document.getElementById(id);let loaded=false;
+$("acBtn").onclick=async()=>{try{await loginAny($("acEm").value,$("acPw").value)}catch(e){$("acMsg").textContent="Login হয়নি — নম্বর/ইমেইল ও পাসওয়ার্ড দেখুন"}};
+document.querySelectorAll("[data-logout]").forEach(b=>b.onclick=async()=>{try{await signOut(auth)}catch(e){}location.reload()});
+onAuthStateChanged(auth,async u=>{
+ document.body.classList.remove("auth-pending");
+ const role=u?await resolveRole(u):null,ok=!!role&&role.kind!=="none";
+ $("acLogin").classList.toggle("hide",ok);$("acApp").classList.toggle("hide",!ok);
+ $("acMsg").textContent=(u&&role&&!ok)?roleMsg(role):"";
+ if(!ok)return;
+ document.querySelectorAll("[data-admin-only]").forEach(e=>e.classList.toggle("hide",role.kind!=="admin"));
+ if(role.kind==="staff"){try{showRole(role,$("acRole"));logLogin(role,u)}catch(e){}}
+ if(!loaded){loaded=true;await import("./accounts.js?v=4");await import("./accounts-plus.js?v=1")}
+});
 </script>
   <script src="vcaj-enhance.js" defer></script>
 </body></html>
