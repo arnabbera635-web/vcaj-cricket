@@ -50,31 +50,35 @@ service cloud.firestore {
 
     match /liveMatches/{id} {
       allow read: if true;
-      allow create, update: if admin();
+      allow create, update: if admin() || allowed('permScorer');
       allow delete: if false;
     }
 
     match /liveMatches/{id}/events/{eventId} {
       allow read: if true;
-      allow create, update: if admin();
+      allow create, update: if admin() || allowed('permScorer');
       allow delete: if false;
     }
 
     match /matches/{id} {
       allow read: if true;
-      allow create, update: if admin();
+      allow create, update: if admin() || allowed('permScorer');
       allow delete: if false;
     }
 
     match /matches/{id}/events/{eventId} {
       allow read: if true;
-      allow create, update: if admin();
+      allow create, update: if admin() || allowed('permScorer');
       allow delete: if false;
     }
 
     match /players/{id} {
       allow read: if true;
-      allow create, update: if admin();
+      allow create: if admin();
+      // a Scorer member may only change the career-stat fields the scorer itself writes — nothing else on a player
+      allow update: if admin()
+        || (allowed('permScorer')
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalRuns','totalBalls','totalFours','totalSixes','totalBowlingBalls','totalBowlingRuns','totalWickets','fieldingCatches','fieldingStumpings','fieldingRunOuts','fieldingDismissals','statsRecorded','hatTricks','hatTricksRecorded','id','name']));
       allow delete: if false;
     }
 
@@ -363,6 +367,12 @@ service cloud.firestore {
 
     match /letterSettings/{id} {
       allow read, create, update: if admin();
+      allow delete: if false;
+    }
+
+    match /liveExtras/{id} {
+      allow read: if true;
+      allow create, update: if admin();
       allow delete: if false;
     }
 
