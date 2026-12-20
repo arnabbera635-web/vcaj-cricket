@@ -1,46 +1,126 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VCAJ — Admin Panel</title>
 <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="vcaj-theme.css">
-  <meta name="theme-color" content="#07152d"><link rel="stylesheet" href="admin.css">
-  <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vcaj-theme.css">
+<meta name="theme-color" content="#07152d">
+<link rel="stylesheet" href="admin.css">
+<link rel="manifest" href="manifest.webmanifest">
 </head>
+
 <body class="auth-pending">
+
 <header class="topbar">
-  <a class="brand" href="index.html">VIVEKANANDA CRICKET ASSOCIATION OF JELIAKHALI</a>
+  <a class="brand" href="index.html">
+    VIVEKANANDA CRICKET ASSOCIATION OF JELIAKHALI
+  </a>
 </header>
+
 <main class="wrap">
+
 <section class="card">
   <div class="admin-toolbar">
-    <div><h1>ADMIN PANEL</h1><p class="muted">2026 Cricket Tournament</p></div>
-    <div class="admin-actions"><span class="pill" data-admin-email></span><button data-logout>Logout</button></div>
+    <div>
+      <h1>ADMIN PANEL</h1>
+      <p class="muted">2026 Cricket Tournament</p>
+    </div>
+    <div class="admin-actions">
+      <span class="pill" data-admin-email></span>
+      <button data-logout>Logout</button>
+    </div>
   </div>
 </section>
 
 <section class="card">
  <div class="admin-grid">
-  <a class="card admin-card" href="scorer.html"><h3>🏏 Live Scoring</h3><p>Match setup, live score, wickets, innings, Super Over, undo ও backup.</p></a>
-  <a class="card admin-card" href="team-registrations.html"><h3>📝 Team Registration</h3><p>Registration applications, verification ও payment details.</p></a>
-  <a class="card admin-card" href="players.html"><h3>👥 Teams & Players</h3><p>দল তৈরি, খেলোয়াড় যোগ এবং খেলোয়াড়ের নাম update.</p></a>
-  <a class="card admin-card" href="admin-records.html"><h3>📊 Match Records</h3><p>প্রতি ম্যাচের record calculate করে public panel-এ Save করুন.</p></a>
-  <a class="card admin-card" href="accounts.html"><h3>💰 হিসেব / Accounts</h3><p>Entry fee, Kasanmani, paid/due ও registration payment overview.</p></a>
-  <a class="card admin-card" href="history.html"><h3>📚 পুরনো সব রেকর্ড</h3><p>যেকোনো পুরনো ম্যাচের পুরো স্কোর, বাংলা কমেন্ট্রি ও ওভার দেখুন, নামান, আর পুরো সাইটের ব্যাকআপ নিন।</p></a>
-  <a class="card admin-card" href="match-visibility.html"><h3>👁️ ম্যাচ দেখানো / লুকানো</h3><p>অনুশীলন বা ট্রায়াল ম্যাচ সবার পেজ থেকে লুকান, দরকারে আবার দেখান।</p></a>
-  <a class="card admin-card" href="audit.html"><h3>🔍 হিসাব অডিট</h3><p>রসিদ, ভাউচার, দল ও সদস্যের হিসাব মিলিয়ে ভুল ধরুন, ক্যাশ বুক ও মাধ্যম মিলান।</p></a>
-  <a class="card admin-card" href="team-receipts.html"><h3>🧾 টিম রসিদ ব্যবস্থাপনা</h3><p>ট্রায়ালের রসিদ বাদ দিন বা মুছুন, আর কোন রসিদ আয়ে ধরা হবে ঠিক করুন।</p></a>
-  <a class="card admin-card" href="broadcast.html"><h3>📣 সব দলকে বার্তা</h3><p>ম্যাচের সময়সূচি বা যেকোনো খবর সব দলের WhatsApp-এ — টুর্নামেন্টের নাম ও পরিচালকের নামসহ।</p></a>
-  <a class="card admin-card" href="letters.html"><h3>✉️ কমিটির প্যাড / চিঠি</h3><p>কমিটির লেটারহেডে চিঠি লিখুন — স্ট্যাম্প ও সভাপতি/সম্পাদকের স্বাক্ষরের জায়গাসহ Print ও PDF।</p></a>
-  <a class="card admin-card" href="members.html"><h3>⚙️ Members</h3><p>Association member information ও member directory.</p></a>
+
+  <a class="card admin-card" href="scorer.html">
+    <h3>🏏 Live Scoring</h3>
+    <p>Match setup, live score, wickets, innings, Super Over, undo ও backup.</p>
+  </a>
+
+  <a class="card admin-card" href="team-registrations.html">
+    <h3>📝 Team Registration</h3>
+    <p>Registration applications, verification ও payment details.</p>
+  </a>
+
+  <a class="card admin-card" href="players.html">
+    <h3>👥 Teams & Players</h3>
+    <p>দল তৈরি, খেলোয়াড় যোগ এবং খেলোয়াড়ের নাম update.</p>
+  </a>
+
+  <a class="card admin-card" href="admin-records.html">
+    <h3>📊 Match Records</h3>
+    <p>প্রতি ম্যাচের record calculate করে public panel-এ Save করুন.</p>
+  </a>
+
+  <a class="card admin-card" href="accounts.html">
+    <h3>💰 হিসেব / Accounts</h3>
+    <p>Entry fee, Kasanmani, paid/due ও registration payment overview.</p>
+  </a>
+
+  <a class="card admin-card" href="history.html">
+    <h3>📚 পুরনো সব রেকর্ড</h3>
+    <p>যেকোনো পুরনো ম্যাচের পুরো স্কোর, বাংলা কমেন্ট্রি ও ওভার দেখুন, নামান, আর পুরো সাইটের ব্যাকআপ নিন।</p>
+  </a>
+
+  <a class="card admin-card" href="match-visibility.html">
+    <h3>👁️ ম্যাচ দেখানো / লুকানো</h3>
+    <p>অনুশীলন বা ট্রায়াল ম্যাচ সবার পেজ থেকে লুকান, দরকারে আবার দেখান।</p>
+  </a>
+
+  <a class="card admin-card" href="audit.html">
+    <h3>🔍 হিসাব অডিট</h3>
+    <p>রসিদ, ভাউচার, দল ও সদস্যের হিসাব মিলিয়ে ভুল ধরুন, ক্যাশ বুক ও মাধ্যম মিলান।</p>
+  </a>
+
+  <a class="card admin-card" href="team-receipts.html">
+    <h3>🧾 টিম রসিদ ব্যবস্থাপনা</h3>
+    <p>ট্রায়ালের রসিদ বাদ দিন বা মুছুন, আর কোন রসিদ আয়ে ধরা হবে ঠিক করুন।</p>
+  </a>
+
+  <a class="card admin-card" href="broadcast.html">
+    <h3>📣 সব দলকে বার্তা</h3>
+    <p>ম্যাচের সময়সূচি বা যেকোনো খবর সব দলের WhatsApp-এ — টুর্নামেন্টের নাম ও পরিচালকের নামসহ।</p>
+  </a>
+
+  <a class="card admin-card" href="letters.html">
+    <h3>✉️ কমিটির প্যাড / চিঠি</h3>
+    <p>কমিটির লেটারহেডে চিঠি লিখুন — স্ট্যাম্প ও সভাপতি/সম্পাদকের স্বাক্ষরের জায়গাসহ Print ও PDF।</p>
+  </a>
+
+  <a class="card admin-card" href="members.html">
+    <h3>⚙️ Members</h3>
+    <p>Association member information ও member directory.</p>
+  </a>
+
+  <!-- FOOD COUPON MANAGEMENT -->
+  <a class="card admin-card" href="food-coupons.html">
+    <h3>🍱 Food Coupon Management</h3>
+    <p>সদস্য, খেলোয়াড় ও অতিথিদের নামে Unique QR Code ও Barcode তৈরি, Digital Coupon এবং PDF Print করুন।</p>
+  </a>
+
+  <!-- FOOD COUPON VERIFICATION -->
+  <a class="card admin-card" href="food-verify.html">
+    <h3>📷 Food Coupon Verification</h3>
+    <p>QR Code / Barcode Scan করে Coupon Verify করুন। Duplicate Scan শনাক্ত করুন এবং খাবার বিতরণের হিসাব রাখুন।</p>
+  </a>
+
  </div>
 </section>
+
 </main>
+
 <script type="module">
 import {guardAdmin,bindLogout} from "./admin.js";
-await guardAdmin(); bindLogout();
+await guardAdmin();
+bindLogout();
 </script>
-  <script src="vcaj-enhance.js" defer></script>
+
+<script src="vcaj-enhance.js" defer></script>
+
 </body>
 </html>
