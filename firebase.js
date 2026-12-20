@@ -22,6 +22,7 @@ import {
   query,
   orderBy,
   limit,
+  where,
   onSnapshot as _onSnapshot,
   serverTimestamp,
   writeBatch
@@ -44,7 +45,7 @@ export {
 
 export {
   collection,doc,setDoc,updateDoc,addDoc,deleteDoc,
-  query,orderBy,limit,serverTimestamp,writeBatch
+  query,orderBy,limit,where,serverTimestamp,writeBatch
 };
 
 export function isAdmin(user) {
