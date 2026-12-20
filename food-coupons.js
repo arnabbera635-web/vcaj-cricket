@@ -1,30 +1,245 @@
-import {db,auth,collection,doc,getDocs,runTransaction,serverTimestamp} from './firebase.js';
-import {guardAdmin,bindLogout} from './admin.js';
-const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let people=[],coupons=[];const EVENT_DEFAULT='VCAJ-2026-FOOD';
-function eventId(){return ($('eventId').value.trim()||EVENT_DEFAULT).replace(/[^a-zA-Z0-9_-]/g,'-').slice(0,40)}
-function token(){const b=new Uint8Array(16);crypto.getRandomValues(b);return [...b].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()}
-function personKey(type,id){return `${type}:${id}`}
-function addPerson(out,type,id,data,extra={}){const name=String(data?.name||data?.teamName||data?.contact||'').trim();if(!name)return;out.push({sourceType:type,sourceId:String(id),sourceKey:personKey(type,id),name,phone:String(data?.phone||data?.whatsapp||''),role:String(data?.role||extra.role||''),teamName:String(data?.teamName||''),...extra})}
-async function loadPeople(){
- $('genMsg').textContent='Members, Players ও Team Contacts লোড হচ্ছে…';
- const [ms,ps,rs]=await Promise.all([getDocs(collection(db,'members')),getDocs(collection(db,'players')),getDocs(collection(db,'teamRegistrations'))]);
- const out=[];ms.docs.forEach(d=>addPerson(out,'member',d.id,d.data(),{role:d.data().role||'Association Member'}));
- ps.docs.forEach(d=>addPerson(out,'player',d.id,d.data(),{role:'Tournament Player'}));
- rs.docs.forEach(d=>{const r=d.data();addPerson(out,'teamContact',d.id,{name:r.contact||r.captainName||r.name,phone:r.whatsapp||r.phone,teamName:r.teamName},{role:'Team Contact'});});
- // Exact source identity is deduplicated. Similar names are flagged, never silently merged.
- people=out.filter((p,i,a)=>a.findIndex(x=>x.sourceKey===p.sourceKey)===i);
- const groups=new Map();people.forEach(p=>{const k=(p.name+'|'+p.phone.replace(/\D/g,'')).toLowerCase();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)});
- const possible=[...groups.values()].filter(g=>g.length>1).length;
- $('peopleCount').textContent=people.length;$('peoplePreview').innerHTML=`<p><b>${people.length}</b> জন পাওয়া গেছে: Members ${ms.size}, Players ${ps.size}, Team Contacts ${rs.size}। ${possible?`<span style="color:#92400e">সম্ভাব্য duplicate group: ${possible} — নাম/ফোন মিলিয়ে Admin যাচাই করুন।</span>`:'কোনো exact name+phone duplicate group নেই।'}</p><p class="muted">Team Contact কুপনটি শুধু যোগাযোগকারী/ক্যাপ্টেনের জন্য; পুরো দলের খেলোয়াড়দের কুপন Players তালিকা থেকে হবে। অতিথি আলাদাভাবে যোগ করতে হবে।</p>`;
- const existing=await getDocs(collection(db,'foodCoupons'));coupons=existing.docs.map(d=>({id:d.id,...d.data()}));const used=coupons.filter(c=>c.eventId===eventId());$('issuedCount').textContent=used.length;$('newCount').textContent=people.filter(p=>!used.some(c=>c.sourceKey===p.sourceKey)).length;
- $('genMsg').textContent='ব্যক্তিদের তালিকা প্রস্তুত। Generate করতে পারেন।';$('generateAll').disabled=!people.length;
+// VCAJ Food Coupon Management (admin only)
+import { boot, esc, showFatal } from "./food-common.js";
+let collection, getDocs, query, where, doc, runTransaction, serverTimestamp; // assigned after boot()
+
+const $ = (id) => document.getElementById(id);
+const SOURCE_LABEL = { member: "সদস্য", player: "খেলোয়াড়", team: "টিম প্রতিনিধি", guest: "অতিথি" };
+
+let ctx = null;
+let people = [];          // eligible people (from Firestore)
+let coupons = [];         // coupons of the current event
+let busy = false;
+
+// ---------- helpers ----------
+const slug = (s) => String(s || "").trim().replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 40);
+const pick = (d, keys) => { for (const k of keys) { const v = d[k]; if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim(); } return ""; };
+const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+const eventId = () => slug($("eventId").value);
+
+// 128-bit random token, shown as 40 decimal digits (compact Code128-C barcode, easy to scan)
+function newToken() {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  let n = 0n;
+  for (const x of b) n = (n << 8n) | BigInt(x);
+  return n.toString(10).padStart(40, "0");
 }
-function couponMarkup(c){return `<article class="coupon"><div class="coupon-head">VIVEKANANDA CRICKET ASSOCIATION OF JELIAKHALI<br><span>OFFICIAL FOOD COUPON</span></div><hr><div class="coupon-row"><div><b>${esc(c.holderName)}</b><div class="muted2">${esc(c.role||'Participant')}</div><div class="muted2">${esc(c.teamName||'')}</div><div class="coupon-code">${esc(c.couponCode)}</div><div class="muted2">${esc(c.eventId)} · ONE MEAL</div></div><div id="qr-${esc(c.id)}" class="qr"></div></div><div style="text-align:center"><svg class="bar" id="bar-${esc(c.id)}"></svg></div><div class="muted2" style="text-align:center">একবার ব্যবহারযোগ্য • Verification ছাড়া গ্রহণযোগ্য নয়</div><div class="fc-actions no-print"><button class="secondary" data-share="${esc(c.id)}">Digital Coupon Share / Save</button></div></article>`}
-function renderCoupons(list){$('couponList').innerHTML=list.length?list.map(c=>couponMarkup(c)).join(''):'<p class="muted">এখনও কুপন তৈরি হয়নি।</p>';list.forEach(c=>{const payload=`VCAJFOOD:${c.token}`;const q=$(`qr-${c.id}`);if(q&&window.QRCode)new QRCode(q,{text:payload,width:104,height:104,correctLevel:QRCode.CorrectLevel.M});const b=$(`bar-${c.id}`);if(b&&window.JsBarcode)JsBarcode(b,c.token,{format:'CODE128',width:1.5,height:38,displayValue:false,margin:2});});$('couponList').querySelectorAll('[data-share]').forEach(btn=>btn.onclick=()=>shareCoupon(btn.dataset.share));$('printAll').disabled=!list.length}
-async function shareCoupon(id){const card=$('couponList').querySelector(`[data-share="${CSS.escape(id)}"]`)?.closest('.coupon');if(!card)return;if(!window.html2canvas){alert('Digital image library load হয়নি। Internet connection পরীক্ষা করুন।');return}try{const canvas=await html2canvas(card,{scale:2,backgroundColor:'#ffffff'});const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Image তৈরি হয়নি');const file=new File([blob],`${id}-food-coupon.png`,{type:'image/png'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'VCAJ Food Coupon',text:'VCAJ Official Food Coupon'});}else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}}catch(e){if(e.name!=='AbortError')alert('Share / Save হয়নি: '+e.message)}}
-async function refreshCoupons(){const snap=await getDocs(collection(db,'foodCoupons'));coupons=snap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.eventId===eventId()).sort((a,b)=>(a.holderName||'').localeCompare(b.holderName||''));renderCoupons(coupons)}
-async function writeCoupons(list){let created=0;const ev=eventId();for(const p of list){const t=token();const id='food-'+t;const ref=doc(db,'foodCoupons',id);const made=await runTransaction(db,async tx=>{const old=await tx.get(ref);if(old.exists())return false;tx.set(ref,{eventId:ev,couponCode:`VCAJ-FD-${t.slice(0,10)}`,token:t,holderName:p.name,phone:p.phone||'',role:p.role||'',teamName:p.teamName||'',sourceType:p.sourceType,sourceId:p.sourceId,sourceKey:p.sourceKey,status:'unused',mealCount:1,createdAt:serverTimestamp(),createdBy:auth.currentUser?.uid||''});return true});if(made)created++}return created}
-async function generateAll(){if(!people.length)await loadPeople();if(!people.length)return;const ev=eventId();if(!confirm(`${people.length} জনের তালিকা থেকে ${ev} batch-এর কুপন তৈরি করবেন? আগে তৈরি কুপন বাদ যাবে।`))return;$('generateAll').disabled=true;try{const snap=await getDocs(collection(db,'foodCoupons'));const existing=new Set(snap.docs.map(d=>d.data()).filter(c=>c.eventId===ev).map(c=>c.sourceKey));const pending=people.filter(p=>!existing.has(p.sourceKey));const n=await writeCoupons(pending);$('genMsg').textContent=`সফল: ${n}টি নতুন কুপন তৈরি হয়েছে। আগে তৈরি ${people.length-pending.length}টি বাদ দেওয়া হয়েছে।`;await refreshCoupons();$('issuedCount').textContent=existing.size+n;$('newCount').textContent=0}catch(e){$('genMsg').textContent='কুপন তৈরি হয়নি: '+e.message}finally{$('generateAll').disabled=false}}
-async function addGuest(){const name=$('guestName').value.trim();if(!name){alert('অতিথির নাম লিখুন।');return}const id=`guest-${token()}`;try{const p={sourceType:'guest',sourceId:id,sourceKey:personKey('guest',id),name,phone:$('guestPhone').value.trim(),role:'Guest'};await writeCoupons([p]);$('guestName').value=$('guestPhone').value='';await refreshCoupons();$('genMsg').textContent=`${name}-এর কুপন তৈরি হয়েছে।`}catch(e){alert('কুপন তৈরি হয়নি: '+e.message)}}
-await guardAdmin();bindLogout();$('loadPeople').onclick=async()=>{try{await loadPeople();await refreshCoupons()}catch(e){$('genMsg').textContent='তথ্য লোড হয়নি: '+e.message}};$('generateAll').onclick=generateAll;$('addGuest').onclick=addGuest;$('refresh').onclick=refreshCoupons;$('printAll').onclick=()=>window.print();
+const groupToken = (t) => t.replace(/(\d{4})(?=\d)/g, "$1 ");
+
+function setMsg(text, cls) {
+  const m = $("genMsg");
+  m.textContent = text;
+  m.className = "fc-msg" + (cls ? " " + cls : "");
+}
+
+// ---------- load people ----------
+async function fetchPeople() {
+  const { db } = ctx;
+  const [mem, pl, tr] = await Promise.all(["members", "players", "teamRegistrations"].map((c) => getDocs(collection(db, c))));
+  const out = [];
+  mem.forEach((s) => {
+    const d = s.data();
+    const name = pick(d, ["name", "fullName", "memberName", "displayName", "nameBn", "nameEn"]);
+    if (name) out.push({ source: "member", sourceId: s.id, name, phone: pick(d, ["phone", "mobile", "whatsapp", "phoneNumber", "mobileNo"]), team: "" });
+  });
+  pl.forEach((s) => {
+    const d = s.data();
+    const name = pick(d, ["name", "playerName", "fullName", "displayName"]);
+    if (name) out.push({ source: "player", sourceId: s.id, name, phone: pick(d, ["phone", "mobile", "whatsapp", "phoneNumber"]), team: pick(d, ["teamName", "team"]) });
+  });
+  tr.forEach((s) => {
+    const d = s.data();
+    const teamName = pick(d, ["teamName"]);
+    const name = pick(d, ["captainName", "captain", "contactName", "contactPerson", "managerName", "ownerName"]) || (teamName ? teamName + " (প্রতিনিধি)" : "");
+    if (name) out.push({ source: "team", sourceId: s.id, name, phone: pick(d, ["whatsapp", "phone", "mobile", "captainPhone", "contactPhone"]), team: teamName });
+  });
+  return out;
+}
+
+async function fetchCoupons() {
+  const ev = eventId();
+  const snap = await getDocs(query(collection(ctx.db, "foodCoupons"), where("eventId", "==", ev)));
+  const list = [];
+  snap.forEach((s) => list.push({ id: s.id, ...s.data() }));
+  list.sort((a, b) => String(a.name).localeCompare(String(b.name), "bn"));
+  return list;
+}
+
+const couponId = (ev, p) => `${ev}__${p.source}__${p.sourceId}`;
+
+function updateStats() {
+  const ev = eventId();
+  const issued = new Set(coupons.map((c) => c.id));
+  const fresh = people.filter((p) => !issued.has(couponId(ev, p)));
+  $("peopleCount").textContent = people.length;
+  $("issuedCount").textContent = coupons.length;
+  $("newCount").textContent = fresh.length;
+  $("printAll").disabled = coupons.length === 0;
+  return fresh;
+}
+
+function renderPreview() {
+  const seen = new Map();
+  const dups = [];
+  for (const p of people) {
+    const key = norm(p.name) + "|" + String(p.phone).replace(/\D/g, "");
+    if (seen.has(key)) dups.push(p.name); else seen.set(key, 1);
+  }
+  const bySrc = {};
+  people.forEach((p) => (bySrc[p.source] = (bySrc[p.source] || 0) + 1));
+  let h = "<p class='muted'>" + Object.keys(bySrc).map((k) => `${SOURCE_LABEL[k]}: ${bySrc[k]}`).join(" • ") + "</p>";
+  if (dups.length) h += `<div class="fc-msg warn">⚠️ সম্ভাব্য ডুপ্লিকেট ব্যক্তি (${dups.length}): ${esc(dups.slice(0, 8).join(", "))}${dups.length > 8 ? " …" : ""}। একই ব্যক্তি একাধিক তালিকায় থাকলে একাধিক কুপন তৈরি হবে।</div>`;
+  $("peoplePreview").innerHTML = h;
+}
+
+// ---------- create coupon (transaction: never overwrites) ----------
+async function createCoupon(p) {
+  const { db, user } = ctx;
+  const ev = eventId();
+  const id = p.source === "guest" ? `${ev}__guest__${newToken().slice(0, 16)}` : couponId(ev, p);
+  const ref = doc(db, "foodCoupons", id);
+  return runTransaction(db, async (tx) => {
+    const s = await tx.get(ref);
+    if (s.exists()) return "exists";
+    tx.set(ref, {
+      eventId: ev, token: newToken(), name: p.name, phone: p.phone || "", team: p.team || "",
+      source: p.source, sourceId: p.sourceId || "", status: "unused",
+      createdAt: serverTimestamp(), createdBy: user.email, redeemedAt: null, redeemedBy: ""
+    });
+    return "created";
+  });
+}
+
+async function runBatch(list, label) {
+  let done = 0, created = 0, failed = 0;
+  const queue = list.slice();
+  const worker = async () => {
+    while (queue.length) {
+      const p = queue.shift();
+      try { if ((await createCoupon(p)) === "created") created++; } catch (e) { failed++; console.error(e); }
+      done++;
+      setMsg(`${label}… ${done}/${list.length}`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(5, list.length) }, worker));
+  return { created, failed };
+}
+
+// ---------- render coupons ----------
+function couponCard(c) {
+  const redeemed = c.status === "redeemed";
+  const d = document.createElement("div");
+  d.className = "coupon";
+  d.innerHTML =
+    `<div class="coupon-head">🍽️ VCAJ FOOD COUPON</div>` +
+    `<div class="muted2" style="text-align:center">${esc(c.eventId)} • একজন • একবার</div>` +
+    `<div class="coupon-row" style="margin:8px 0"><div><strong>${esc(c.name)}</strong><div class="muted2">${esc(SOURCE_LABEL[c.source] || "")}${c.team ? " • " + esc(c.team) : ""}</div>${c.phone ? `<div class="muted2">${esc(c.phone)}</div>` : ""}` +
+    `${redeemed ? '<div class="muted2" style="color:#991b1b;font-weight:700">✔ ব্যবহৃত</div>' : ""}</div><div class="qr"></div></div>` +
+    `<svg class="bar" style="width:100%;height:46px"></svg>` +
+    `<div class="coupon-code">${esc(groupToken(c.token))}</div>` +
+    `<div class="no-print" style="text-align:center;margin-top:8px"><button class="secondary share" style="padding:8px 12px;border:0;border-radius:8px;cursor:pointer">📤 Share / Save</button></div>`;
+
+  try { new QRCode(d.querySelector(".qr"), { text: c.token, width: 104, height: 104, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { console.error("QR", e); }
+  try {
+    const svg = d.querySelector(".bar");
+    JsBarcode(svg, c.token, { format: "CODE128", displayValue: false, margin: 0, width: 2, height: 60 });
+    const w = svg.getAttribute("width"), h = svg.getAttribute("height");
+    svg.setAttribute("viewBox", `0 0 ${parseFloat(w)} ${parseFloat(h)}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.removeAttribute("width"); svg.removeAttribute("height");
+  } catch (e) { console.error("Barcode", e); }
+
+  d.querySelector(".share").addEventListener("click", () => shareCard(d, c));
+  return d;
+}
+
+async function shareCard(card, c) {
+  try {
+    const canvas = await html2canvas(card, { scale: 2, backgroundColor: "#ffffff", ignoreElements: (el) => el.classList && el.classList.contains("no-print") });
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+    const file = new File([blob], `food-coupon-${slug(c.name) || "coupon"}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "VCAJ Food Coupon" });
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+  } catch (e) { if (e.name !== "AbortError") setMsg("Share/Save ব্যর্থ: " + e.message, "bad"); }
+}
+
+function renderCoupons() {
+  const box = $("couponList");
+  box.innerHTML = "";
+  if (!coupons.length) { box.innerHTML = "<p class='muted'>এই Event ID-তে এখনো কুপন তৈরি হয়নি।</p>"; return; }
+  const frag = document.createDocumentFragment();
+  coupons.forEach((c) => frag.appendChild(couponCard(c)));
+  box.appendChild(frag);
+}
+
+async function refreshAll() {
+  coupons = await fetchCoupons();
+  updateStats();
+  renderCoupons();
+}
+
+// ---------- actions ----------
+async function guard(fn) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll(".fc-actions button").forEach((b) => (b.disabled = true));
+  try { await fn(); } catch (e) {
+    console.error(e);
+    setMsg((e.code === "permission-denied" ? "অনুমতি নেই (firestore.rules ডিপ্লয় হয়েছে কি?): " : "ত্রুটি: ") + (e.message || e), "bad");
+  } finally {
+    busy = false;
+    document.querySelectorAll(".fc-actions button").forEach((b) => (b.disabled = false));
+    $("printAll").disabled = coupons.length === 0;
+  }
+}
+
+async function onLoadPeople() {
+  if (!eventId()) return setMsg("Event ID দিন।", "bad");
+  setMsg("তালিকা লোড হচ্ছে…");
+  [people, coupons] = await Promise.all([fetchPeople(), fetchCoupons()]);
+  const fresh = updateStats();
+  renderPreview();
+  renderCoupons();
+  setMsg(`মোট ${people.length} জন যোগ্য, ${coupons.length} টি কুপন আগে তৈরি, নতুন ${fresh.length} টি তৈরি হবে।`, "ok");
+}
+
+async function onGenerate() {
+  if (!eventId()) return setMsg("Event ID দিন।", "bad");
+  if (!people.length) await onLoadPeople();
+  const fresh = updateStats();
+  if (!fresh.length) return setMsg("নতুন কোনো কুপন তৈরির প্রয়োজন নেই।", "warn");
+  if (!confirm(`${fresh.length} টি নতুন কুপন তৈরি হবে। চালিয়ে যাবেন?`)) return;
+  const r = await runBatch(fresh, "কুপন তৈরি হচ্ছে");
+  await refreshAll();
+  setMsg(`তৈরি হয়েছে ${r.created} টি${r.failed ? `, ব্যর্থ ${r.failed} টি (আবার Generate চাপুন)` : ""}।`, r.failed ? "warn" : "ok");
+}
+
+async function onAddGuest() {
+  const name = $("guestName").value.trim();
+  if (!name) return setMsg("অতিথির নাম দিন।", "bad");
+  if (!eventId()) return setMsg("Event ID দিন।", "bad");
+  await createCoupon({ source: "guest", sourceId: "", name, phone: $("guestPhone").value.trim(), team: "" });
+  $("guestName").value = ""; $("guestPhone").value = "";
+  await refreshAll();
+  setMsg(`অতিথি "${name}" এর কুপন তৈরি হয়েছে।`, "ok");
+}
+
+// ---------- init ----------
+(async function init() {
+  try {
+    ctx = await boot();
+    ({ collection, getDocs, query, where, doc, runTransaction, serverTimestamp } = ctx.fs);
+    $("loadPeople").addEventListener("click", () => guard(onLoadPeople));
+    $("generateAll").addEventListener("click", () => guard(onGenerate));
+    $("addGuest").addEventListener("click", () => guard(onAddGuest));
+    $("refresh").addEventListener("click", () => guard(async () => { await refreshAll(); setMsg("Refresh হয়েছে।", "ok"); }));
+    $("printAll").addEventListener("click", () => window.print());
+    $("eventId").addEventListener("change", () => guard(async () => { people = []; await refreshAll(); setMsg("Event পরিবর্তিত। তালিকা লোড করুন।"); }));
+    await guard(refreshAll);
+  } catch (e) { showFatal(e); }
+})();
