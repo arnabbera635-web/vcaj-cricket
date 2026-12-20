@@ -31,5 +31,28 @@
 <section class="card"><div class="admin-toolbar"><div><h2>Generated Coupons</h2><p class="muted">ডিজিটাল কুপন ও প্রিন্ট কপি</p></div><button id="refresh" class="secondary">Refresh</button></div><div id="couponList" class="coupon-grid"></div></section>
 </main>
 <script type="module" src="food-coupons.js"></script>
+<script>
+// Prevent an invisible blank page if a module/import/auth script fails.
+window.addEventListener('error', function(e) {
+  document.body.classList.remove('auth-pending');
+  let box=document.getElementById('pageBootError');
+  if(!box){box=document.createElement('section');box.id='pageBootError';box.className='card';box.style.cssText='margin:16px auto;max-width:900px;padding:16px;background:#fee2e2;color:#991b1b';document.querySelector('main')?.prepend(box);}
+  box.textContent='পেজ চালু হতে সমস্যা হয়েছে: '+(e.message||'JavaScript error')+'. Browser-এর Console পরীক্ষা করুন এবং প্রয়োজনীয় JS ফাইলগুলো GitHub Root-এ আছে কি না দেখুন।';
+});
+window.addEventListener('unhandledrejection', function(e) {
+  document.body.classList.remove('auth-pending');
+  let box=document.getElementById('pageBootError');
+  if(!box){box=document.createElement('section');box.id='pageBootError';box.className='card';box.style.cssText='margin:16px auto;max-width:900px;padding:16px;background:#fee2e2;color:#991b1b';document.querySelector('main')?.prepend(box);}
+  box.textContent='পেজ চালু হতে সমস্যা হয়েছে: '+(e.reason?.message||String(e.reason)||'Unknown error');
+});
+setTimeout(function(){
+  if(document.body.classList.contains('auth-pending')){
+    document.body.classList.remove('auth-pending');
+    const box=document.createElement('section');box.className='card';box.style.cssText='margin:16px auto;max-width:900px;padding:16px;background:#fef3c7;color:#92400e';
+    box.textContent='Admin authentication এখনো সম্পন্ন হয়নি। ইন্টারনেট, Firebase config, admin.js এবং GitHub-এ সব প্রয়োজনীয় ফাইল Upload হয়েছে কি না পরীক্ষা করুন।';
+    document.querySelector('main')?.prepend(box);
+  }
+},10000);
+</script>
 <script src="vcaj-enhance.js" defer></script>
 </body></html>
