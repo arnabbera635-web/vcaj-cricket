@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07152d"><title>VCAJ Food Coupon Management</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="vcaj-theme.css"><link rel="stylesheet" href="admin.css">
+<style>
+.fc-wrap{max-width:1120px;margin:auto}.fc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.fc-stat{padding:16px;border:1px solid #dbe2ea;border-radius:14px;background:var(--card,#fff)}.fc-stat strong{display:block;font-size:28px}.fc-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.fc-actions button,.fc-actions a{padding:10px 14px;border-radius:9px;border:0;cursor:pointer;text-decoration:none}.primary{background:#14532d;color:#fff}.secondary{background:#e2e8f0;color:#0f172a}.danger{background:#991b1b;color:#fff}.fc-msg{padding:10px;border-radius:9px;background:#f1f5f9;margin:10px 0}.fc-table{width:100%;border-collapse:collapse}.fc-table th,.fc-table td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left}.coupon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.coupon{border:1px dashed #64748b;border-radius:12px;padding:12px;break-inside:avoid;background:white;color:#111827}.coupon-head{text-align:center;font-weight:800}.coupon-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.coupon-code{text-align:center;font:700 12px monospace;letter-spacing:1px}.qr{width:104px;height:104px}.bar{width:180px;height:45px}.muted2{color:#64748b;font-size:12px}.scan-result{padding:14px;border-radius:12px;margin-top:12px;font-weight:700}.ok{background:#dcfce7;color:#14532d}.bad{background:#fee2e2;color:#991b1b}.warn{background:#fef3c7;color:#92400e}.hidden{display:none!important}@media(max-width:600px){.coupon-grid{grid-template-columns:1fr}.fc-table{font-size:13px}}@media print{body{background:white!important}.no-print,.topbar,.fc-head,.fc-controls{display:none!important}.fc-wrap{max-width:none}.coupon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7mm}.coupon{min-height:55mm;border:1px dashed #555;padding:7mm} .coupon-head{font-size:12px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body class="auth-pending">
+<header class="topbar"><a class="brand" href="admin.html">VCAJ ADMIN</a></header>
+<main class="wrap fc-wrap">
+<section class="card fc-head"><div class="admin-toolbar"><div><h1>🍽️ Food Coupon Management</h1><p class="muted">এক ব্যক্তি • একবার খাবার • QR + Barcode Verification</p></div><div class="admin-actions"><span data-admin-email class="pill"></span><button data-logout>Logout</button></div></div></section>
+<section class="card fc-controls">
+<h2>কুপন তৈরি</h2>
+<label>Event / Meal Batch ID <input id="eventId" value="VCAJ-2026-FOOD" maxlength="40"></label>
+<p class="muted">একই Event ID-তে আবার Generate করলে আগে তৈরি কুপন বাদ দিয়ে শুধু নতুন ব্যক্তিদের কুপন তৈরি হবে।</p>
+<div class="fc-actions"><button id="loadPeople" class="secondary">ব্যক্তিদের তালিকা লোড</button><button id="generateAll" class="primary">সবাইয়ের কুপন Generate</button><button id="printAll" class="secondary" disabled>সব কুপন Print / PDF</button><a class="secondary" href="food-verify.html">📷 Scanner খুলুন</a></div>
+<div id="genMsg" class="fc-msg" aria-live="polite">তালিকা লোড করতে ক্লিক করুন।</div>
+<div class="fc-grid"><div class="fc-stat">Eligible People<strong id="peopleCount">—</strong></div><div class="fc-stat">Already Issued<strong id="issuedCount">—</strong></div><div class="fc-stat">New Coupons<strong id="newCount">—</strong></div></div>
+<div id="peoplePreview"></div>
+<hr>
+<h3>অতিথি / অতিরিক্ত ব্যক্তি যোগ করুন</h3>
+<div class="fc-grid"><label>নাম<input id="guestName" placeholder="ব্যক্তির নাম"></label><label>ফোন (ঐচ্ছিক)<input id="guestPhone" inputmode="tel" placeholder="মোবাইল নম্বর"></label></div>
+<div class="fc-actions"><button id="addGuest" class="primary">অতিথির কুপন তৈরি</button></div>
+</section>
+<section class="card"><div class="admin-toolbar"><div><h2>Generated Coupons</h2><p class="muted">ডিজিটাল কুপন ও প্রিন্ট কপি</p></div><button id="refresh" class="secondary">Refresh</button></div><div id="couponList" class="coupon-grid"></div></section>
+</main>
+<script type="module" src="food-coupons.js"></script>
+<script src="vcaj-enhance.js" defer></script>
+</body></html>
