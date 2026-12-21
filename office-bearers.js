@@ -28,7 +28,7 @@ async function save(uid,c,o){
  const nw={office:c.querySelector(".of").value,accessOn:c.querySelector(".ao").checked};
  PERMS.forEach(p=>nw[p[0]]=c.querySelector(`[data-p="${p[0]}"]`).checked);
  if(o.stop)nw.accessOn=false;
- let note="";if(PERMS.some(p=>p[0]!=="permView"&&p[0]!=="permScorer"&&nw[p[0]])&&!nw.permView){nw.permView=true;note=" (কোনো কাজের অনুমতি থাকলে 'হিসাব দেখা' নিজে থেকে যোগ হয়)"}
+ let note="";if(PERMS.some(p=>p[0]!=="permView"&&p[0]!=="permScorer"&&p[0]!=="permFood"&&nw[p[0]])&&!nw.permView){nw.permView=true;note=" (কোনো কাজের অনুমতি থাকলে 'হিসাব দেখা' নিজে থেকে যোগ হয়)"}
  const label=k=>k==="office"?"পদ":k==="accessOn"?"অ্যাক্সেস":(PERMS.find(p=>p[0]===k)||[])[1]||k;
  const val=(k,v)=>k==="office"?(OFFICES[v]||"নেই"):(v?"হ্যাঁ":"না");
  const keys=["office","accessOn",...PERMS.map(p=>p[0])],ch=keys.filter(k=>(k==="office"?(r.office||""):r[k]===true)!==(k==="office"?nw.office:nw[k]));
