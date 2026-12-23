@@ -1,0 +1,5 @@
+Add this exact line inside the <head> section of every public HTML page:
+
+<script src="analytics.js"></script>
+
+Use a relative path because all pages are in the same website root folder.
