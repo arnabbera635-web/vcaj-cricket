@@ -21,12 +21,67 @@ textarea#bulkText{width:100%;min-height:120px;font:inherit}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800}.b-unused{background:#dcfce7;color:#14532d}.b-redeemed{background:#e2e8f0;color:#334155}.b-void{background:#fee2e2;color:#991b1b}
 .coupon.is-void,.coupon.is-redeemed{opacity:.55}
 .hidden{display:none!important}
-@media(max-width:600px){.coupon-grid{grid-template-columns:1fr}}
-@media print{
- body{background:#fff!important}.no-print,.topbar,.fc-head,.fc-controls{display:none!important}
- .fc-wrap{max-width:none}.coupon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6mm}
- .coupon{min-height:60mm;border:1px dashed #555;padding:6mm}.coupon.is-void,.coupon.is-redeemed{display:none}
+
+@page {
+  size: A4 portrait;
+  margin: 5mm;
 }
+
+@media print {
+  * {
+    box-sizing: border-box !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body { background: #fff !important; }
+  .no-print, .topbar, .fc-head, .fc-controls {
+    display: none !important;
+  }
+
+  .fc-wrap {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .coupon-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: 51mm !important;
+    gap: 2mm !important;
+  }
+
+  .coupon {
+    height: 51mm !important;
+    min-height: 0 !important;
+    padding: 2mm !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    border: 1px dashed #54748b !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .coupon-head { font-size: 9px !important; }
+  .coupon-head span { font-size: 8px !important; }
+  .coupon-name { font-size: 11px !important; }
+  .muted2 { font-size: 8px !important; }
+
+  .qr, .qr img, .qr canvas {
+    width: 65px !important;
+    height: 65px !important;
+  }
+
+  .barwrap svg { height: 24px !important; }
+  .coupon-code { font-size: 9px !important; }
+
+  .fc-actions { display: none !important; }
+  .coupon.is-void,
+  .coupon.is-redeemed { display: none !important; }
+}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
