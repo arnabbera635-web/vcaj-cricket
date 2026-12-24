@@ -47,7 +47,7 @@ $("vBtn").onclick=async()=>{try{await loginAny($("vEm").value,$("vPw").value)}ca
 document.querySelectorAll("[data-logout]").forEach(b=>b.onclick=async()=>{await stopScan();try{await signOut(auth)}catch(e){}location.reload()});
 $("startScan").onclick=startScan;$("stopScan").onclick=stopScan;
 $("manualVerify").onclick=()=>verify($("manualCode").value);
-$("manualCode").addEventListener("keydown",e=>{if(e.key==="Enter")verify($("manualCode").value)});
+$("manualCode").addEventListener("keydown",e=>{if(e.key==="Enter")return verify($("manualCode").value)});
 $("refreshSummary").onclick=summary;
 onAuthStateChanged(auth,async u=>{
  role=u?await resolveFood(u):null;
