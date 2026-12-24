@@ -376,6 +376,33 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---- Food coupons ----
+    // one small "key" per person+event: it can be created once and never changed, so nobody can get two coupons
+    match /foodCouponKeys/{id} {
+      allow read, create: if admin();
+      allow update, delete: if false;
+    }
+
+    match /foodCoupons/{id} {
+      allow get: if admin() || allowed('permFood');
+      allow list: if admin();
+      allow create: if admin();
+      // a volunteer can only turn an UNUSED coupon into REDEEMED (nothing else), exactly once
+      allow update: if admin()
+        || (allowed('permFood')
+            && resource.data.status == 'unused'
+            && request.resource.data.status == 'redeemed'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','redeemedAt','redeemedBy','redeemedByName']));
+      allow delete: if false;
+    }
+
+    match /foodCouponLogs/{id} {
+      allow read: if admin();
+      allow create: if admin()
+        || (allowed('permFood') && request.resource.data.staffUid == request.auth.uid);
+      allow update, delete: if false;
+    }
+
     match /prizeList/{id} {
       allow read: if true;
       allow create, update, delete: if admin();
