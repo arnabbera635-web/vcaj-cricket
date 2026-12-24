@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="bn"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07152d"><title>VCAJ খাবার কুপন যাচাই</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="vcaj-theme.css">
+<style>
+.hide{display:none!important}.vf{max-width:760px;margin:auto;padding:12px}.card{padding:14px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row button{padding:12px 16px;border:0;border-radius:10px;cursor:pointer;font-weight:700}
+.go{background:#14532d;color:#fff}.stop{background:#991b1b;color:#fff}.alt{background:#e2e8f0;color:#0f172a}
+#reader{width:100%;max-width:420px;margin:8px auto;border-radius:12px;overflow:hidden;min-height:60px}
+.result{padding:18px;border-radius:16px;text-align:center;margin:12px 0;border:3px solid #cbd5e1}
+.result h2{margin:0 0 6px;font-size:28px}.result .nm{font-size:24px;font-weight:800}.result p{margin:4px 0}
+.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}.used{background:#fef3c7;border-color:#d97706;color:#78350f}.bad{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{padding:12px;border:1px solid #dbe2ea;border-radius:12px;text-align:center}.stat strong{display:block;font-size:24px}
+input#manualCode{width:100%;font-size:20px;padding:12px;letter-spacing:2px;box-sizing:border-box}
+.opts{display:flex;gap:16px;flex-wrap:wrap}.opts label{display:flex;gap:6px;align-items:center}.opts input{width:auto}
+</style>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head><body>
+<header class="topbar"><a class="brand" href="index.html">VCAJ</a></header>
+<main class="vf">
+<section class="card" id="vLogin"><h1>🍽️ কুপন যাচাই — Login</h1><p class="muted">Admin হলে ইমেইল, স্বেচ্ছাসেবক হলে আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিন।</p>
+<input id="vEm" placeholder="ইমেইল বা মোবাইল নম্বর" autocomplete="username" style="width:100%;margin:6px 0;padding:10px"><input id="vPw" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;margin:6px 0;padding:10px"><button id="vBtn" class="go" style="padding:12px 18px;border:0;border-radius:10px">Login</button><p id="vMsg" class="muted"></p></section>
+<div id="vApp" class="hide">
+<section class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1 style="margin:0">🍽️ কুপন যাচাই</h1><button class="alt" data-logout style="padding:8px 12px;border:0;border-radius:8px">Logout</button></div><p id="vRole" class="muted"></p>
+<div class="row"><button id="startScan" class="go">📷 ক্যামেরা চালু করুন</button><button id="stopScan" class="stop hide">বন্ধ করুন</button></div>
+<div class="opts"><label><input type="checkbox" id="autoNext" checked> স্ক্যানের পর নিজে থেকে আবার চালু</label><label><input type="checkbox" id="soundOn" checked> শব্দ ও কম্পন</label></div>
+<div id="reader"></div>
+<p class="muted">কুপনের QR বা বারকোড ক্যামেরার সামনে ধরুন। বারকোড স্ক্যানার-গান থাকলে নিচের ঘরে ক্লিক করে কুপন স্ক্যান করুন।</p>
+<input id="manualCode" inputmode="numeric" autocomplete="off" placeholder="২০ অঙ্কের কোড (স্ক্যানার-গান বা হাতে লিখে)" autofocus>
+<div class="row"><button id="manualVerify" class="go">যাচাই করুন</button></div></section>
+<section id="verifyResult" class="result" hidden></section>
+<section class="card"><h2>এই ফোনে</h2><div class="grid"><div class="stat">খাবার দেওয়া হয়েছে<strong id="sessOk">0</strong></div><div class="stat">আগেই নেওয়া / ভুল<strong id="sessBad">0</strong></div></div>
+<div id="adminSummary" class="hide" style="margin-top:12px"><h3>সামগ্রিক হিসাব (শুধু Admin)</h3><div class="grid"><div class="stat">মোট কুপন<strong id="sTotal">—</strong></div><div class="stat">অব্যবহৃত<strong id="sUnused">—</strong></div><div class="stat">খাবার নিয়েছে<strong id="sRedeemed">—</strong></div><div class="stat">বাতিল<strong id="sVoid">—</strong></div></div><div class="row"><button id="refreshSummary" class="alt">Refresh</button><a class="alt" href="food-coupons.html" style="padding:12px 16px;border-radius:10px;text-decoration:none">কুপন ম্যানেজার</a></div></div></section>
+</div></main>
+<script type="module" src="food-verify.js"></script>
+</body></html>
