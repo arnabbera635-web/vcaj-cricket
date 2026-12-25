@@ -32,3 +32,10 @@ body{background:var(--sc-bg);color:var(--sc-ink)}
 .over-empty{color:#8490a0;font-size:.85rem}
 #scorerApp #commentary>div{padding:9px 0;border-bottom:1px solid var(--sc-line)}
 @media(max-width:650px){#scorerApp>.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#scorerApp .stat-box:nth-child(2) strong{font-size:2rem}#scorerApp #runButtons{grid-template-columns:repeat(4,minmax(48px,1fr))}#scorerApp #runButtons button{min-height:54px}#scorerApp>.grid.three{grid-template-columns:1fr}}
+
+/* Leg Bye run picker */
+.legbye-picker{max-width:420px}
+.legbye-run-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.legbye-run-grid button{min-height:54px;border-radius:12px;font-size:1rem;font-weight:750;background:#fff;border:1.5px solid #9a8a43;color:#554b20}
+.legbye-run-grid button:active{transform:scale(.97);background:#edf5ef}
+.extra-runs-picker{max-width:520px}.extra-run-types{display:flex;gap:16px;flex-wrap:wrap;padding:10px;margin:12px 0;background:#f5f7fa;border:1px solid #e0e6ee;border-radius:10px}.extra-run-types label{display:flex;align-items:center;gap:6px;font-weight:700}.extra-run-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.extra-run-grid button{min-height:48px;border-radius:11px;border:1.5px solid #a68a12;background:#fff;color:#554b20;font-weight:750}.extra-run-grid button:first-child{grid-column:1/-1;background:#f7f8fa;border-color:#cbd5e1}@media(max-width:480px){.extra-run-grid{grid-template-columns:1fr 1fr}}
