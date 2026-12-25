@@ -5,7 +5,7 @@
 <title>VCAJ — Live Scoring</title>
 <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="vcaj-theme.css">
-  <meta name="theme-color" content="#07152d"><link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="scorer-ui.css?v=powerplay20261022-v2">
+  <meta name="theme-color" content="#07152d"><link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="scorer-ui.css?v=vcaj-scoreboard-v1">
   <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body class="auth-pending">
@@ -28,7 +28,7 @@
    <label class="powerplay-toggle"><span>Powerplay</span><span class="powerplay-check"><input id="powerplayEnabled" type="checkbox" checked> চালু</span></label>
    <label>শুরুর ওভার<input id="powerplayStart" type="number" min="1" max="15" value="1"></label>
    <label>শেষের ওভার<input id="powerplayEnd" type="number" min="1" max="15" value="6"></label>
-   <p class="muted powerplay-help">ম্যাচ তৈরি করার আগে Powerplay-এর ওভার নির্ধারণ করুন। উদাহরণ: ১–৩ মানে প্রথম ৩ওভার।</p>
+   <p class="muted powerplay-help">ম্যাচ তৈরি করার আগে Powerplay-এর ওভার নির্ধারণ করুন। উদাহরণ: ১–৬ মানে প্রথম ৬ ওভার।</p>
   </div>
   <label>প্রথম দল<select id="team1"><option value="">প্রথম দল</option></select></label>
   <label>দ্বিতীয় দল<select id="team2"><option value="">দ্বিতীয় দল</option></select></label>
@@ -58,6 +58,7 @@
  </div>
 </section>
 
+<section class="card hidden" id="loginCard" style="max-width:520px;margin:16px auto;padding:16px"><h2>🔐 স্কোরার লগইন</h2><p class="muted">Admin হলে ইমেইল, স্কোরার সদস্য হলে আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিন।</p><input id="email" placeholder="ইমেইল বা মোবাইল নম্বর" autocomplete="username" style="width:100%;margin:6px 0"><input id="password" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;margin:6px 0"><button id="loginBtn" type="button">Login</button><p id="loginMsg" class="muted"></p></section>
 <section class="card" id="scorerApp">
  <div class="stat-grid">
   <div class="stat-box"><span>Batting</span><strong id="battingTeam">—</strong></div>
@@ -72,6 +73,10 @@
   <span id="freeHitBadge" class="pill hidden">FREE HIT</span>
   <span id="bowlerChangeMsg" class="muted"></span>
  </div>
+ <section class="scoreboard-over-panel" aria-label="Current over">
+  <div class="scoreboard-over-heading"><strong>THIS OVER</strong><span id="thisOverLabel">Over 1</span></div>
+  <div id="thisOverBalls" class="scoreboard-over-balls"><span class="over-empty">এখনও কোনো বল হয়নি</span></div>
+ </section>
 
  <div class="grid three" style="margin-top:16px">
   <label>Striker<select id="striker"></select><small id="batInfo"></small></label>
@@ -80,7 +85,17 @@
  </div>
 
  <div class="card">
-  <h3>RUNS</h3>
+  <div class="card" id="livePlayerNameCard">
+  <h3>খেলা চলাকালীন খেলোয়াড়ের নাম সংশোধন</h3>
+  <p class="muted">ভুল বানান বা নাম সংশোধন করুন। Player ID ও ম্যাচের পরিসংখ্যান অপরিবর্তিত থাকবে।</p>
+  <div class="grid two">
+   <label>খেলোয়াড় নির্বাচন<select id="liveNamePlayer"><option value="">খেলোয়াড় নির্বাচন করুন</option></select></label>
+   <label>সঠিক নাম<input id="liveNameValue" type="text" maxlength="80" placeholder="সঠিক নাম লিখুন"></label>
+  </div>
+  <div class="admin-actions"><button id="saveLivePlayerName" type="button">নাম Update করুন</button></div>
+  <p id="liveNameMsg" class="muted" aria-live="polite"></p>
+ </div>
+ <h3>RUNS</h3>
   <div class="admin-actions" id="runButtons">
    <button data-run="0">0</button><button data-run="1">1</button><button data-run="2">2</button>
    <button data-run="3">3</button><button data-run="4">4</button><button data-run="5">5</button><button data-run="6">6</button>
@@ -127,10 +142,7 @@
 </div>
 
 <script type="module">
-import {guardAdmin,bindLogout} from "./admin.js";
-await guardAdmin();
-bindLogout();
-await import("./scorer.js?v=powerplay20261022-v2");
+import {bindLogout} from "./admin.js"; bindLogout(); await import("./scorer.js?v=member1");
 </script>
   <script src="vcaj-enhance.js" defer></script>
 </body>
