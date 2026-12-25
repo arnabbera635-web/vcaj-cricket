@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VCAJ — Live Scoring</title>
+<link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="vcaj-theme.css">
+  <meta name="theme-color" content="#07152d"><link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="scorer-ui.css?v=powerplay20261022-v2">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body class="auth-pending">
+<header class="topbar">
+ <a class="brand" href="admin.html">← ADMIN PANEL</a>
+</header>
+<main class="wrap">
+<section class="card">
+ <div class="admin-toolbar"><div><h1>🏏 LIVE SCORING</h1><p class="muted">Match setup & live scoring</p></div><button data-logout>Logout</button></div>
+</section>
+
+<section class="card" id="setupCard">
+ <h2>16 TEAM KNOCKOUT — MATCH SETUP</h2>
+ <div class="grid two">
+  <label>Season<input id="season" type="number" value="2026"></label>
+  <label>Stage<select id="stage"><option value="R16">Round of 16</option><option value="QF">Quarter Final</option><option value="SF">Semi Final</option><option value="FINAL">Final</option><option value="PRACTICE">Practice Match (টুর্নামেন্টের বাইরে)</option><option value="CUSTOM">Custom</option></select></label>
+  <label>Bracket Key<input id="bracketKey" placeholder="যেমন R16-1"></label>
+  <label>Overs<select id="overs"><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option><option value="12">12</option><option value="custom">Custom</option></select><input id="customOvers" class="hidden" type="number" min="1" max="50" value="15"></label>
+  <div class="powerplay-settings">
+   <label class="powerplay-toggle"><span>Powerplay</span><span class="powerplay-check"><input id="powerplayEnabled" type="checkbox" checked> চালু</span></label>
+   <label>শুরুর ওভার<input id="powerplayStart" type="number" min="1" max="15" value="1"></label>
+   <label>শেষের ওভার<input id="powerplayEnd" type="number" min="1" max="15" value="6"></label>
+   <p class="muted powerplay-help">ম্যাচ তৈরি করার আগে Powerplay-এর ওভার নির্ধারণ করুন। উদাহরণ: ১–৬ মানে প্রথম ৬ ওভার।</p>
+  </div>
+  <label>প্রথম দল<select id="team1"><option value="">প্রথম দল</option></select></label>
+  <label>দ্বিতীয় দল<select id="team2"><option value="">দ্বিতীয় দল</option></select></label>
+  <label>Match ID<input id="matchId" placeholder="Auto generated"></label>
+ </div>
+ <div class="admin-actions">
+  <button id="refreshSetup">দল/খেলোয়াড় Refresh</button>
+  <button id="createMatch">Match তৈরি করে Scoring শুরু করুন</button>
+ </div>
+ <p id="setupMsg" class="muted"></p>
+ <div class="legacy-mapping card" id="legacyMappingCard" style="margin-top:16px;display:none">
+  <h3>⚠️ পুরনো Player Team Mapping ঠিক করুন</h3>
+  <p class="muted">যে খেলোয়াড়ের teamId কোনো বর্তমান দলের ID-এর সঙ্গে মেলে না, তাকে সঠিক দলের সঙ্গে যুক্ত করুন। Save না করা পর্যন্ত Firestore-এর তথ্য বদলাবে না।</p>
+  <div id="legacyPlayerMappings"></div>
+ </div>
+</section>
+
+<section class="card">
+ <div class="admin-toolbar">
+  <div><h2 id="matchTitle">No match loaded</h2><p id="matchMeta" class="muted">—</p></div>
+  <div><span id="syncStatus" class="pill">—</span></div>
+ </div>
+ <div class="grid two">
+  <label>Active Match ID<input id="activeMatchId" placeholder="Match ID"><button id="loadMatch">Load Match</button></label>
+  <label>Commentary<select id="commentaryLang"><option value="bn">বাংলা</option><option value="en">English</option></select></label>
+  <label>Target<input id="target" type="number" min="0" value="0"></label>
+ </div>
+</section>
+
+<section class="card hidden" id="loginCard" style="max-width:520px;margin:16px auto;padding:16px"><h2>🔐 স্কোরার লগইন</h2><p class="muted">Admin হলে ইমেইল, স্কোরার সদস্য হলে আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিন।</p><input id="email" placeholder="ইমেইল বা মোবাইল নম্বর" autocomplete="username" style="width:100%;margin:6px 0"><input id="password" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;margin:6px 0"><button id="loginBtn" type="button">Login</button><p id="loginMsg" class="muted"></p></section>
+<section class="card" id="scorerApp">
+ <div class="stat-grid">
+  <div class="stat-box"><span>Batting</span><strong id="battingTeam">—</strong></div>
+  <div class="stat-box"><span>Score</span><strong id="score">0/0</strong></div>
+  <div class="stat-box"><span>Overs</span><strong id="oversText">0.0 / 15</strong></div>
+  <div class="stat-box"><span>Run Rate</span><strong id="crr">CRR 0.00</strong></div>
+  <div class="stat-box"><span>Target</span><strong id="rrr">Target —</strong></div>
+  <div class="stat-box"><span>Innings</span><strong id="inningsNo">Innings 1 of 2</strong></div>
+  <div class="stat-box powerplay-stat"><span>Powerplay</span><strong id="powerplayStatus">—</strong><small id="powerplayRuns">Powerplay runs: 0</small></div>
+ </div>
+ <div class="admin-actions" style="margin-top:12px">
+  <span id="freeHitBadge" class="pill hidden">FREE HIT</span>
+  <span id="bowlerChangeMsg" class="muted"></span>
+ </div>
+
+ <div class="grid three" style="margin-top:16px">
+  <label>Striker<select id="striker"></select><small id="batInfo"></small></label>
+  <label>Non-striker<select id="nonStriker"></select></label>
+  <label>Bowler<select id="bowler"></select><small id="bowlInfo"></small></label>
+ </div>
+
+ <div class="card">
+  <div class="card" id="livePlayerNameCard">
+  <h3>খেলা চলাকালীন খেলোয়াড়ের নাম সংশোধন</h3>
+  <p class="muted">ভুল বানান বা নাম সংশোধন করুন। Player ID ও ম্যাচের পরিসংখ্যান অপরিবর্তিত থাকবে।</p>
+  <div class="grid two">
+   <label>খেলোয়াড় নির্বাচন<select id="liveNamePlayer"><option value="">খেলোয়াড় নির্বাচন করুন</option></select></label>
+   <label>সঠিক নাম<input id="liveNameValue" type="text" maxlength="80" placeholder="সঠিক নাম লিখুন"></label>
+  </div>
+  <div class="admin-actions"><button id="saveLivePlayerName" type="button">নাম Update করুন</button></div>
+  <p id="liveNameMsg" class="muted" aria-live="polite"></p>
+ </div>
+ <h3>RUNS</h3>
+  <div class="admin-actions" id="runButtons">
+   <button data-run="0">0</button><button data-run="1">1</button><button data-run="2">2</button>
+   <button data-run="3">3</button><button data-run="4">4</button><button data-run="5">5</button><button data-run="6">6</button>
+  </div>
+  <h3>EXTRAS / WICKET</h3>
+  <div class="admin-actions">
+   <button data-extra="wide">Wide</button><button data-extra="noBall">No Ball</button>
+   <button data-extra="bye" data-value="1">Bye 1</button><button data-extra="bye" data-value="2">Bye 2</button>
+   <button data-extra="legBye" data-value="1">Leg Bye 1</button><button data-extra="legBye" data-value="2">Leg Bye 2</button>
+   <button id="wicketBtn">Wicket</button>
+  </div>
+  <div class="admin-actions" style="margin-top:12px">
+   <button id="undoBtn">Undo</button><button id="endInnings">Innings End</button>
+   <button id="startSecond" class="hidden">Start 2nd Innings</button>
+   <button id="startSuper" class="hidden">Start Super Over</button>
+   <button id="finishSuper" class="hidden">Finish Super Over</button>
+   <button id="backupBtn">Backup JSON</button>
+  </div>
+ </div>
+
+ <div id="resultBox" class="card hidden"><h3>Result</h3><p id="resultText"></p></div>
+
+ <div class="grid two">
+  <div class="card"><h3>Batting</h3><div id="battingCard"></div></div>
+  <div class="card"><h3>Bowling</h3><div id="bowlingCard"></div></div>
+ </div>
+ <div class="card"><h3>Commentary</h3><div id="commentary"></div></div>
+</section>
+</main>
+
+<div id="wicketModal" class="modal hidden">
+ <div class="modal-content card">
+  <h2>Wicket</h2>
+  <label>Dismissed batter<select id="dismissedBatter"></select></label>
+  <label>Dismissal<select id="dismissalType">
+   <option value="bowled">Bowled</option><option value="caught">Caught</option><option value="lbw">LBW</option>
+   <option value="runOut">Run Out</option><option value="stumped">Stumped</option><option value="hitWicket">Hit Wicket</option>
+   <option value="obstructing">Obstructing the Field</option><option value="hitTwice">Hit the Ball Twice</option>
+   <option value="timedOut">Timed Out</option><option value="retiredOut">Retired Out</option>
+  </select></label>
+  <div id="fielderBox" class="hidden"><label id="fielderLabel" for="fielder">Catcher / Fielder</label><select id="fielder"><option value="">ফিল্ডার নির্বাচন করুন</option></select></div>
+  <div class="admin-actions"><button id="confirmWicket">Confirm Wicket</button><button id="cancelWicket">Cancel</button></div>
+ </div>
+</div>
+
+<script type="module">
+import {bindLogout} from "./admin.js"; bindLogout(); await import("./scorer.js?v=member1");
+</script>
+  <script src="vcaj-enhance.js" defer></script>
+</body>
+</html>
