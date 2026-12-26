@@ -1,31 +1,31 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07152d">
-<title>VCAJ Player Database</title>
+<title>VCAJ — Player Database</title>
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="vcaj-theme.css">
 <style>
-:root{--pd-navy:#0d2344;--pd-gold:#f5a623;--pd-line:#e4e9f1}
-.pd-wrap{max-width:1120px;margin:auto;padding:16px}.pd-hero{background:linear-gradient(120deg,#07152d,#214b7e);color:#fff;border-radius:20px;padding:24px;margin:14px 0}.pd-hero h1{margin:5px 0}.pd-tools{display:grid;grid-template-columns:2fr 1fr;gap:10px}.pd-tools input,.pd-tools select{width:100%;min-height:44px}.pd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}.pd-card{border:1px solid var(--pd-line);border-radius:15px;padding:15px;background:#fff;box-shadow:0 5px 18px #10294a0b;cursor:pointer}.pd-card:hover{border-color:#e9a22a;transform:translateY(-1px)}.pd-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f59e0b,#ffd27a);color:#10213c;font-weight:900;font-size:22px}.pd-card-head{display:flex;gap:10px;align-items:center}.pd-card h3{margin:0}.pd-muted{color:#667085;font-size:.88rem}.pd-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.pd-mini div{background:#f5f7fa;border-radius:9px;padding:8px;text-align:center}.pd-mini b{display:block;font-size:1.1rem;color:#10294a}.pd-mini span{font-size:.72rem;color:#667085}.pd-profile{display:none;margin:16px 0;border:1px solid var(--pd-line);border-radius:18px;overflow:hidden;background:#fff}.pd-profile.show{display:block}.pd-profile-head{background:linear-gradient(120deg,#0d2344,#1d4775);color:white;padding:18px;display:flex;gap:14px;align-items:center}.pd-profile-head .pd-avatar{width:64px;height:64px;font-size:28px}.pd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;padding:14px}.pd-stat{background:#f5f7fa;border-radius:12px;padding:12px}.pd-stat span{display:block;color:#667085;font-size:.78rem}.pd-stat b{font-size:1.35rem;color:#10294a}.pd-section{padding:0 14px 14px}.pd-section h3{margin:10px 0}.pd-table{width:100%;border-collapse:collapse;min-width:480px}.pd-table th,.pd-table td{padding:10px;border-bottom:1px solid var(--pd-line);text-align:left}.pd-table th{background:#f5f7fa;color:#536174}.pd-scroll{overflow:auto}.pd-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 16px}.pd-empty{padding:24px;text-align:center;color:#667085}.pd-close{margin-left:auto;background:#fff;color:#123;border:0;border-radius:9px;padding:8px 12px}
-@media(max-width:620px){.pd-tools{grid-template-columns:1fr}.pd-hero{padding:18px}.pd-mini{grid-template-columns:repeat(3,1fr)}}
-@media print{.topbar,.pd-tools,.pd-grid,.pd-actions{display:none!important}.pd-profile{display:block!important;border:0}}
+.pdb-hero{margin:18px 0;padding:24px;border-radius:20px;color:#fff;background:linear-gradient(120deg,#07152d,#204b7e)}
+.pdb-hero h1{margin:6px 0;color:#fff}.pdb-tools{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.pdb-tools input,.pdb-tools select{width:100%;min-height:46px}.pdb-summary{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;color:#667085}
+.pdb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.pdb-card{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #e4e9f1;border-radius:15px;padding:15px;box-shadow:0 5px 18px #10294a0b;transition:.15s}
+.pdb-card:hover{border-color:#f59e0b;transform:translateY(-2px)}
+.pdb-head{display:flex;gap:11px;align-items:center}.pdb-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f59e0b,#ffd27a);color:#10213c;font-size:21px;font-weight:900}
+.pdb-name{font-weight:850;font-size:17px}.pdb-team{font-size:13px;color:#667085;margin-top:3px}
+.pdb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:13px}
+.pdb-stats div{background:#f5f7fa;border-radius:9px;padding:8px;text-align:center}.pdb-stats b{display:block;color:#10294a;font-size:18px}.pdb-stats span{font-size:11px;color:#667085}
+.pdb-empty{padding:24px;text-align:center;color:#667085}.pdb-status{color:#667085;font-size:13px}
+@media(max-width:600px){.pdb-tools{grid-template-columns:1fr}.pdb-hero{padding:18px}}
 </style>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="index.html">VCAJ <span>Cricket</span></a><nav><a href="index.html">Home</a><a href="live.html">Live Score</a><a href="bracket.html">Bracket</a><a href="matches.html">Matches</a><a href="records.html">Records</a></nav></header>
-<main class="pd-wrap">
-<section class="pd-hero"><p class="eyebrow">VCAJ • PLAYER ARCHIVE</p><h1>খেলোয়াড় ডেটাবেস</h1><p>প্রত্যেক খেলোয়াড়ের আলাদা ব্যাটিং, বোলিং ও ফিল্ডিং রেকর্ড</p></section>
-<section class="card"><div class="pd-tools"><input id="pdSearch" placeholder="খেলোয়াড়ের নাম দিয়ে খুঁজুন…" autocomplete="off"><select id="pdTeam"><option value="">সব দল</option></select></div><p id="pdStatus" class="pd-muted">Player database লোড হচ্ছে…</p></section>
-<section id="pdGrid" class="pd-grid"></section>
-<section id="pdProfile" class="pd-profile" aria-live="polite">
- <div class="pd-profile-head"><div class="pd-avatar" id="pdAvatar">?</div><div><h2 id="pdName"></h2><p id="pdTeamName" class="pd-muted"></p><small id="pdId"></small></div><button class="pd-close" id="pdClose">বন্ধ করুন ✕</button></div>
- <div class="pd-stats" id="pdBatStats"></div>
- <div class="pd-section"><h3>🏏 ব্যাটিং রেকর্ড</h3><div id="pdBatTable" class="pd-scroll"></div></div>
- <div class="pd-section"><h3>🎯 বোলিং রেকর্ড</h3><div id="pdBowlTable" class="pd-scroll"></div></div>
- <div class="pd-section"><h3>🧤 ফিল্ডিং ও উইকেটকিপিং</h3><div id="pdFieldTable" class="pd-scroll"></div></div>
- <div class="pd-actions"><button id="pdShare">শেয়ার প্রোফাইল</button><button id="pdPrint">Print</button></div>
-</section>
+<header class="topbar"><a class="brand" href="index.html"><span>VIVEKANANDA CRICKET ASSOCIATION OF JELIAKHALI<small class="tournament-brand">জেলিয়াখালী “মন্ডল এন্ড মন্ডল” ক্রিকেট টুর্নামেন্ট</small></span></a><nav><a href="index.html">Home</a><a href="live.html">Live Score</a><a href="players.html">Team Admin</a><a href="records.html">Records</a></nav></header>
+<main class="container">
+<section class="pdb-hero"><p class="eyebrow">VCAJ • PLAYER ARCHIVE</p><h1>👤 Player Database</h1><p>প্রত্যেক খেলোয়াড়ের আলাদা ব্যাটিং, বোলিং ও ফিল্ডিং রেকর্ড দেখতে খেলোয়াড়ের কার্ডে চাপ দিন।</p></section>
+<section class="card"><div class="pdb-tools"><input id="playerSearch" type="search" placeholder="খেলোয়াড়ের নাম লিখে খুঁজুন…" autocomplete="off"><select id="teamFilter"><option value="">সব দল</option></select></div><div class="pdb-summary"><span id="playerCount">খেলোয়াড়ের তথ্য লোড হচ্ছে…</span><span id="dbStatus" class="pdb-status"></span></div></section>
+<section id="playerGrid" class="pdb-grid"></section>
 </main>
-<script type="module" src="player-database.js?v=1"></script>
+<script type="module" src="player-database.js?v=vcajdb2"></script><script src="vcaj-enhance.js" defer></script>
 </body></html>
