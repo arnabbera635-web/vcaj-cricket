@@ -5,7 +5,7 @@
 <title>VCAJ — Live Scoring</title>
 <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="vcaj-theme.css">
-  <meta name="theme-color" content="#07152d"><link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="scorer-ui.css?v=vcaj-scoreboard-v1">
+  <meta name="theme-color" content="#07152d"><link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="scorer-ui.css?v=powerplay20261022-v2">
   <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body class="auth-pending">
@@ -23,7 +23,7 @@
   <label>Season<input id="season" type="number" value="2026"></label>
   <label>Stage<select id="stage"><option value="R16">Round of 16</option><option value="QF">Quarter Final</option><option value="SF">Semi Final</option><option value="FINAL">Final</option><option value="PRACTICE">Practice Match (টুর্নামেন্টের বাইরে)</option><option value="CUSTOM">Custom</option></select></label>
   <label>Bracket Key<input id="bracketKey" placeholder="যেমন R16-1"></label>
-  <label>Overs<select id="overs"><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option><option value="12">12</option><option value="custom">Custom</option></select><input id="customOvers" class="hidden" type="number" min="1" max="50" value="15"></label>
+  <label>Overs<select id="overs"><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option><option value="20">20</option><option value="custom">Custom</option></select><input id="customOvers" class="hidden" type="number" min="1" max="50" value="15"></label>
   <div class="powerplay-settings">
    <label class="powerplay-toggle"><span>Powerplay</span><span class="powerplay-check"><input id="powerplayEnabled" type="checkbox" checked> চালু</span></label>
    <label>শুরুর ওভার<input id="powerplayStart" type="number" min="1" max="15" value="1"></label>
@@ -58,7 +58,6 @@
  </div>
 </section>
 
-<section class="card hidden" id="loginCard" style="max-width:520px;margin:16px auto;padding:16px"><h2>🔐 স্কোরার লগইন</h2><p class="muted">Admin হলে ইমেইল, স্কোরার সদস্য হলে আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিন।</p><input id="email" placeholder="ইমেইল বা মোবাইল নম্বর" autocomplete="username" style="width:100%;margin:6px 0"><input id="password" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;margin:6px 0"><button id="loginBtn" type="button">Login</button><p id="loginMsg" class="muted"></p></section>
 <section class="card" id="scorerApp">
  <div class="stat-grid">
   <div class="stat-box"><span>Batting</span><strong id="battingTeam">—</strong></div>
@@ -73,10 +72,6 @@
   <span id="freeHitBadge" class="pill hidden">FREE HIT</span>
   <span id="bowlerChangeMsg" class="muted"></span>
  </div>
- <section class="scoreboard-over-panel" aria-label="Current over">
-  <div class="scoreboard-over-heading"><strong>THIS OVER</strong><span id="thisOverLabel">Over 1</span></div>
-  <div id="thisOverBalls" class="scoreboard-over-balls"><span class="over-empty">এখনও কোনো বল হয়নি</span></div>
- </section>
 
  <div class="grid three" style="margin-top:16px">
   <label>Striker<select id="striker"></select><small id="batInfo"></small></label>
@@ -85,24 +80,14 @@
  </div>
 
  <div class="card">
-  <div class="card" id="livePlayerNameCard">
-  <h3>খেলা চলাকালীন খেলোয়াড়ের নাম সংশোধন</h3>
-  <p class="muted">ভুল বানান বা নাম সংশোধন করুন। Player ID ও ম্যাচের পরিসংখ্যান অপরিবর্তিত থাকবে।</p>
-  <div class="grid two">
-   <label>খেলোয়াড় নির্বাচন<select id="liveNamePlayer"><option value="">খেলোয়াড় নির্বাচন করুন</option></select></label>
-   <label>সঠিক নাম<input id="liveNameValue" type="text" maxlength="80" placeholder="সঠিক নাম লিখুন"></label>
-  </div>
-  <div class="admin-actions"><button id="saveLivePlayerName" type="button">নাম Update করুন</button></div>
-  <p id="liveNameMsg" class="muted" aria-live="polite"></p>
- </div>
- <h3>RUNS</h3>
+  <h3>RUNS</h3>
   <div class="admin-actions" id="runButtons">
    <button data-run="0">0</button><button data-run="1">1</button><button data-run="2">2</button>
    <button data-run="3">3</button><button data-run="4">4</button><button data-run="5">5</button><button data-run="6">6</button>
   </div>
   <h3>EXTRAS / WICKET</h3>
   <div class="admin-actions">
-   <button id="wideOpen" type="button">Wide</button><button id="noBallOpen" type="button">No Ball</button>
+   <button data-extra="wide">Wide</button><button data-extra="noBall">No Ball</button>
    <button data-extra="bye" data-value="1">Bye 1</button><button data-extra="bye" data-value="2">Bye 2</button>
    <button data-extra="legBye" data-value="1">Leg Bye 1</button><button data-extra="legBye" data-value="2">Leg Bye 2</button>
    <button id="wicketBtn">Wicket</button>
@@ -126,7 +111,7 @@
 </section>
 </main>
 
-<div id="extraRunsModal" class="modal hidden"><div class="modal-content card extra-runs-picker"><h2 id="extraRunsTitle">Extra রান নির্বাচন করুন</h2><p id="extraRunsHelp" class="muted"></p><div id="noBallRunType" class="extra-run-types hidden"><label><input type="radio" name="noBallRunType" value="bye" checked> Bye</label><label><input type="radio" name="noBallRunType" value="legBye"> Leg Bye</label><label><input type="radio" name="noBallRunType" value="bat"> ব্যাটে রান</label></div><div class="extra-run-grid"><button type="button" data-extra-runs="0">শুধু ১ রান penalty</button><button type="button" data-extra-runs="1">১ অতিরিক্ত রান</button><button type="button" data-extra-runs="2">২ অতিরিক্ত রান</button><button type="button" data-extra-runs="3">৩ অতিরিক্ত রান</button><button type="button" data-extra-runs="4">৪ অতিরিক্ত রান</button><button type="button" data-extra-runs="5">৫ অতিরিক্ত রান</button><button type="button" data-extra-runs="6">৬ অতিরিক্ত রান</button></div><div class="admin-actions"><button id="cancelExtraRuns" type="button">Cancel</button></div></div></div><div id="wicketModal" class="modal hidden">
+<div id="wicketModal" class="modal hidden">
  <div class="modal-content card">
   <h2>Wicket</h2>
   <label>Dismissed batter<select id="dismissedBatter"></select></label>
@@ -137,21 +122,44 @@
    <option value="timedOut">Timed Out</option><option value="retiredOut">Retired Out</option>
   </select></label>
   <div id="fielderBox" class="hidden"><label id="fielderLabel" for="fielder">Catcher / Fielder</label><select id="fielder"><option value="">ফিল্ডার নির্বাচন করুন</option></select></div>
-  <div id="runOutRunsBox" class="hidden">
-   <label>Run Out হওয়ার আগে সম্পন্ন রান
-    <select id="runOutRuns">
-     <option value="0">০ রান</option><option value="1">১ রান</option><option value="2">২ রান</option>
-     <option value="3">৩ রান</option><option value="4">৪ রান</option><option value="5">৫ রান</option><option value="6">৬ রান</option>
+  <div id="runOutDetails" class="hidden runout-details">
+   <h3>Run Out — রান ও ডেলিভারি</h3>
+   <label>ডেলিভারির ধরন
+    <select id="runOutDelivery">
+     <option value="normal">Normal Ball</option>
+     <option value="wide">Wide</option>
+     <option value="noBall">No Ball</option>
     </select>
    </label>
-   <small class="muted">এখানে সম্পন্ন রান দলের স্কোরে এবং বলের মুখোমুখি ব্যাটারের রান হিসেবে যোগ হবে।</small>
+   <label>রান কীভাবে এসেছে?
+    <select id="runOutCredit">
+     <option value="bat">ব্যাটে লেগে রান (Bat Runs)</option>
+     <option value="bye">Bye</option>
+     <option value="legBye">Leg Bye</option>
+     <option value="wide">Wide / Keeper Miss / Overthrow</option>
+    </select>
+   </label>
+   <label>সম্পন্ন রান
+    <select id="runOutCompleted">
+     <option value="0">০</option><option value="1">১</option><option value="2">২</option><option value="3">৩</option><option value="4">৪</option><option value="5">৫</option><option value="6">৬</option>
+    </select>
+   </label>
+   <label>Boundary / Overthrow
+    <select id="runOutBoundary">
+     <option value="0">না</option><option value="4">৪ রান Boundary</option>
+    </select>
+   </label>
+   <p id="runOutPreview" class="muted">স্কোরের হিসাব এখানে দেখা যাবে।</p>
   </div>
   <div class="admin-actions"><button id="confirmWicket">Confirm Wicket</button><button id="cancelWicket">Cancel</button></div>
  </div>
 </div>
 
 <script type="module">
-import {bindLogout} from "./admin.js"; bindLogout(); await import("./scorer.js?v=member1");
+import {guardAdmin,bindLogout} from "./admin.js";
+await guardAdmin();
+bindLogout();
+await import("./scorer.js?v=superfix2");
 </script>
   <script src="vcaj-enhance.js" defer></script>
 </body>
