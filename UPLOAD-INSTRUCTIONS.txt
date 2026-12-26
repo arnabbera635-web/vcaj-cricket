@@ -1,0 +1,1 @@
+Replace the existing live.js in your GitHub repository with this file. No HTML changes are required. Player names in batting card, bowling card, striker, non-striker and bowler sections will open player.html?id=PLAYER_ID.

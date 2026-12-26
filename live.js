@@ -25,11 +25,11 @@ function cardInnings(title,inn,idx){
  const batRows=players.map(p=>{
    const sr=Number(p.balls)?((Number(p.runs||0)/Number(p.balls))*100).toFixed(1):'0.0';
    const status=p.out?'OUT':(p.id===inn.striker||p.id===inn.nonStriker?'*':'');
-   return `<tr><td>${esc(p.name)} ${status?`<span class="status-mini ${p.out?'out':'notout'}">${status}</span>`:''}</td><td>${num(p.runs)}</td><td>${num(p.balls)}</td><td>${num(p.fours)}</td><td>${num(p.sixes)}</td><td>${sr}</td></tr>`;
+   return `<tr><td><a class="player-profile-link" href="player.html?id=${encodeURIComponent(p.id||'')}" title="${esc(p.name)}-এর Player Profile দেখুন">${esc(p.name)}</a> ${status?`<span class="status-mini ${p.out?'out':'notout'}">${status}</span>`:''}</td><td>${num(p.runs)}</td><td>${num(p.balls)}</td><td>${num(p.fours)}</td><td>${num(p.sixes)}</td><td>${sr}</td></tr>`;
  }).join('');
  const bowlRows=bowlers.map(p=>{
    const eco=Number(p.balls)?(Number(p.runs||0)/(Number(p.balls)/6)).toFixed(2):'0.00';
-   return `<tr><td>${esc(p.name)}</td><td>${overs(p.balls)}</td><td>${num(p.runs)}</td><td>${num(p.wickets)}</td><td>${eco}</td></tr>`;
+   return `<tr><td><a class="player-profile-link" href="player.html?id=${encodeURIComponent(p.id||'')}" title="${esc(p.name)}-এর Player Profile দেখুন">${esc(p.name)}</a></td><td>${overs(p.balls)}</td><td>${num(p.runs)}</td><td>${num(p.wickets)}</td><td>${eco}</td></tr>`;
  }).join('');
  return `<section class="score-card innings-card"><div class="card-head"><div><h2>${esc(title)}</h2><div class="muted2">${esc(inn.battingTeam||'')} ${num(inn.score)}/${num(inn.wickets)} • ${overs(inn.legalBalls)} / ${num(inn.maxOvers)} overs • CRR ${crr}</div></div><span class="pill">Innings ${idx}</span></div>
  <div class="score-summary"><div><b>Batting</b><span>${esc(inn.battingTeam||'')}</span></div><div><b>Bowling</b><span>${esc(inn.bowlingTeam||'')}</span></div><div><b>Extras</b><span>${extraTotal} (W ${num(extras.wide)}, NB ${num(extras.noBall)}, B ${num(extras.bye)}, LB ${num(extras.legBye)})</span></div><div><b>Target</b><span>${num(inn.target)||'—'}</span></div></div>
@@ -48,7 +48,7 @@ function powerplayBanner(m){
  if(overNow<start && m.status==='LIVE') return `<section class="powerplay-banner pp-upcoming" aria-live="polite"><div><div class="pp-kicker">POWERPLAY</div><div class="pp-title">Powerplay শুরু হবে Over ${start}-এ</div><div class="pp-sub">নির্ধারিত Powerplay: Over ${start}–${end}</div></div><span class="pp-badge">UPCOMING</span></section>`;
  return `<section class="powerplay-banner pp-ended"><div><div class="pp-kicker">POWERPLAY</div><div class="pp-title">Powerplay শেষ</div><div class="pp-sub">নির্ধারিত ওভার ${start}–${end} • Powerplay Runs: ${runs}</div></div><span class="pp-badge">COMPLETED</span></section>`;
 }
-function render(m){window.__vcajLive=m||null;try{window.dispatchEvent(new CustomEvent('vcaj-live',{detail:m||null}))}catch(e){}
+function render(m){
  if(!m){box.innerHTML='<div class="empty">এই মুহূর্তে কোনো Live Match নেই।</div>';return}
  const target=num(m.target); const remaining=Math.max(0,num(m.maxOvers)*6-num(m.legalBalls)); const rrr=target&&remaining?Math.max(0,(target-num(m.score))/(remaining/6)):0;
  const striker=(m.players||[]).find(p=>p.id===m.striker); const non=(m.players||[]).find(p=>p.id===m.nonStriker); const bowler=(m.bowlers||[]).find(p=>p.id===m.bowler);
@@ -61,7 +61,7 @@ function render(m){window.__vcajLive=m||null;try{window.dispatchEvent(new Custom
  box.innerHTML=`${resultBanner}<section class="score-card"><div class="score-line"><div><span class="pill-live"><i class="dot"></i>${esc(m.status||'LIVE')}</span><div class="teams" style="margin-top:10px">${esc(m.battingTeam||m.team1Name||'')} <span class="muted2">vs</span> ${esc(m.bowlingTeam||m.team2Name||'')}</div><div class="muted2">${esc(m.season||'')} • ${esc(m.stageName||'Match')} • ${esc(m.id||'')}</div></div><div class="score">${num(m.score)}/${num(m.wickets)}</div></div>
  ${powerplayBanner(m)}
  <div class="live-grid" style="margin-top:18px"><div class="live-stat"><span>Overs</span><strong>${overs(m.legalBalls)} / ${num(m.maxOvers)}</strong></div><div class="live-stat"><span>CRR</span><strong>${m.legalBalls?(num(m.score)/(num(m.legalBalls)/6)).toFixed(2):'0.00'}</strong></div><div class="live-stat"><span>Target</span><strong>${target||'—'}</strong></div><div class="live-stat"><span>RRR</span><strong>${target?rrr.toFixed(2):'—'}</strong></div></div>
- <div class="live-grid" style="margin-top:12px"><div class="live-stat"><span>Striker</span><strong style="font-size:18px">${esc(striker?.name||'—')} ${striker?`• ${num(striker.runs)} (${num(striker.balls)})`:''}</strong></div><div class="live-stat"><span>Non-striker</span><strong style="font-size:18px">${esc(non?.name||'—')}</strong></div><div class="live-stat"><span>Bowler</span><strong style="font-size:18px">${esc(bowler?.name||'—')}</strong></div><div class="live-stat"><span>Updated</span><strong style="font-size:18px">${esc(ts(m.updatedAt)||'Now')}</strong></div></div>
+ <div class="live-grid" style="margin-top:12px"><div class="live-stat"><span>Striker</span><strong style="font-size:18px">${striker?`<a class="player-profile-link live-player-link" href="player.html?id=${encodeURIComponent(striker.id)}">${esc(striker.name)}</a> • ${num(striker.runs)} (${num(striker.balls)})`:'—'}</strong></div><div class="live-stat"><span>Non-striker</span><strong style="font-size:18px">${non?`<a class="player-profile-link live-player-link" href="player.html?id=${encodeURIComponent(non.id)}">${esc(non.name)}</a>`:'—'}</strong></div><div class="live-stat"><span>Bowler</span><strong style="font-size:18px">${bowler?`<a class="player-profile-link live-player-link" href="player.html?id=${encodeURIComponent(bowler.id)}">${esc(bowler.name)}</a>`:'—'}</strong></div><div class="live-stat"><span>Updated</span><strong style="font-size:18px">${esc(ts(m.updatedAt)||'Now')}</strong></div></div>
  <div style="margin-top:16px"><b>Live Commentary</b><div class="commentary-live">${commentary.length?commentary.map(x=>`<div><b>${esc(x.over||'')}</b> — ${esc(x.text||'')}</div>`).join(''):'<div class="muted2">এখনও কোনো বলের commentary নেই।</div>'}</div></div>
  <div class="public-note">এই panel Firebase real-time listener ব্যবহার করছে—scorer update করলেই এই পেজ automatically update হবে।</div></section>${scorecards}`;
 }
