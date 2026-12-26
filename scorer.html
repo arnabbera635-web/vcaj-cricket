@@ -28,7 +28,7 @@
    <label class="powerplay-toggle"><span>Powerplay</span><span class="powerplay-check"><input id="powerplayEnabled" type="checkbox" checked> চালু</span></label>
    <label>শুরুর ওভার<input id="powerplayStart" type="number" min="1" max="15" value="1"></label>
    <label>শেষের ওভার<input id="powerplayEnd" type="number" min="1" max="15" value="6"></label>
-   <p class="muted powerplay-help">ম্যাচ তৈরি করার আগে Powerplay-এর ওভার নির্ধারণ করুন। উদাহরণ: ১–৩ মানে প্রথম ৩ ওভার।</p>
+   <p class="muted powerplay-help">ম্যাচ তৈরি করার আগে Powerplay-এর ওভার নির্ধারণ করুন। উদাহরণ: ১–৬ মানে প্রথম ৬ ওভার।</p>
   </div>
   <label>প্রথম দল<select id="team1"><option value="">প্রথম দল</option></select></label>
   <label>দ্বিতীয় দল<select id="team2"><option value="">দ্বিতীয় দল</option></select></label>
@@ -137,6 +137,15 @@
    <option value="timedOut">Timed Out</option><option value="retiredOut">Retired Out</option>
   </select></label>
   <div id="fielderBox" class="hidden"><label id="fielderLabel" for="fielder">Catcher / Fielder</label><select id="fielder"><option value="">ফিল্ডার নির্বাচন করুন</option></select></div>
+  <div id="runOutRunsBox" class="hidden">
+   <label>Run Out হওয়ার আগে সম্পন্ন রান
+    <select id="runOutRuns">
+     <option value="0">০ রান</option><option value="1">১ রান</option><option value="2">২ রান</option>
+     <option value="3">৩ রান</option><option value="4">৪ রান</option><option value="5">৫ রান</option><option value="6">৬ রান</option>
+    </select>
+   </label>
+   <small class="muted">এখানে সম্পন্ন রান দলের স্কোরে এবং বলের মুখোমুখি ব্যাটারের রান হিসেবে যোগ হবে।</small>
+  </div>
   <div class="admin-actions"><button id="confirmWicket">Confirm Wicket</button><button id="cancelWicket">Cancel</button></div>
  </div>
 </div>
