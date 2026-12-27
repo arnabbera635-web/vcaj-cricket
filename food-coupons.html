@@ -21,67 +21,20 @@ textarea#bulkText{width:100%;min-height:120px;font:inherit}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800}.b-unused{background:#dcfce7;color:#14532d}.b-redeemed{background:#e2e8f0;color:#334155}.b-void{background:#fee2e2;color:#991b1b}
 .coupon.is-void,.coupon.is-redeemed{opacity:.55}
 .hidden{display:none!important}
-
-@page {
-  size: A4 portrait;
-  margin: 5mm;
+@media(max-width:600px){.coupon-grid{grid-template-columns:1fr}}
+ .print-only{display:none}
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ html,body{width:210mm!important;min-height:297mm!important;margin:0!important;padding:0!important;background:#fff!important}
+ body>*{display:none!important}
+ body>#printSheets{display:block!important;width:194mm!important;margin:0!important;padding:0!important}
+ #printSheets .print-sheet{width:194mm;height:281mm;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:2mm;page-break-after:always;break-after:page;overflow:hidden}
+ #printSheets .print-sheet:last-child{page-break-after:auto;break-after:auto}
+ #printSheets .qr-ticket{box-sizing:border-box;border:0.25mm dashed #9ca3af;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2mm;overflow:hidden;break-inside:avoid}
+ #printSheets .qr-ticket-title{font-family:"Noto Sans Bengali",sans-serif;font-size:8pt;font-weight:800;line-height:1.35;margin:0 0 2mm;color:#111;overflow-wrap:anywhere}
+ #printSheets .qr-ticket-code{width:34mm;height:34mm;display:flex;align-items:center;justify-content:center}
+ #printSheets .qr-ticket-code img,#printSheets .qr-ticket-code canvas{width:34mm!important;height:34mm!important;display:block}
 }
-
-@media print {
-  * {
-    box-sizing: border-box !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  body { background: #fff !important; }
-  .no-print, .topbar, .fc-head, .fc-controls {
-    display: none !important;
-  }
-
-  .fc-wrap {
-    max-width: none !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .coupon-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-auto-rows: 51mm !important;
-    gap: 2mm !important;
-  }
-
-  .coupon {
-    height: 51mm !important;
-    min-height: 0 !important;
-    padding: 2mm !important;
-    margin: 0 !important;
-    overflow: hidden !important;
-    border: 1px dashed #54748b !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-  }
-
-  .coupon-head { font-size: 9px !important; }
-  .coupon-head span { font-size: 8px !important; }
-  .coupon-name { font-size: 11px !important; }
-  .muted2 { font-size: 8px !important; }
-
-  .qr, .qr img, .qr canvas {
-    width: 65px !important;
-    height: 65px !important;
-  }
-
-  .barwrap svg { height: 24px !important; }
-  .coupon-code { font-size: 9px !important; }
-
-  .fc-actions { display: none !important; }
-  .coupon.is-void,
-  .coupon.is-redeemed { display: none !important; }
-}
-
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
@@ -118,6 +71,7 @@ textarea#bulkText{width:100%;min-height:120px;font:inherit}
 
 <section class="card"><div class="admin-toolbar"><div><h2>তৈরি কুপন</h2><p class="muted">প্রিন্ট করুন, অথবা প্রতিটার নিচের বোতামে ছবি করে WhatsApp-এ পাঠান</p></div><div class="fc-actions"><input id="couponSearch" placeholder="🔍 নাম বা কোড" style="max-width:220px"><button id="refresh" class="secondary">Refresh</button></div></div><div id="couponList" class="coupon-grid"></div></section>
 </main>
+<div id="printSheets" class="print-only" aria-hidden="true"></div>
 <script type="module" src="food-coupons.js"></script>
 <script src="vcaj-enhance.js" defer></script>
 </body></html>

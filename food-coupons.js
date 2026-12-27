@@ -96,5 +96,24 @@ $("loadPeople").onclick=async()=>{try{await loadPeople();await refresh()}catch(e
 ["srcMembers","srcPlayers","srcTeams"].forEach(i=>$(i).onchange=()=>counts());
 $("eventId").onchange=async()=>{try{await refresh();await counts()}catch(e){}};
 $("generateAll").onclick=generateAll;$("bulkGo").onclick=bulkGo;$("addGuest").onclick=addGuest;$("refresh").onclick=refresh;
-$("couponSearch").oninput=renderCoupons;$("printAll").onclick=()=>window.print();
+$("couponSearch").oninput=renderCoupons;$("printAll").onclick=printQrCoupons;
+function printQrCoupons(){
+ const list=coupons.filter(c=>c.status==="unused");
+ if(!list.length){alert("প্রিন্ট করার মতো অব্যবহৃত কুপন নেই।");return;}
+ if(!window.QRCode){alert("QR লাইব্রেরি লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।");return;}
+ const root=$("printSheets");root.innerHTML="";
+ const title="জেলিয়াখালী মন্ডল এন্ড মন্ডল ক্রিকেট টুর্নামেন্ট";
+ for(let offset=0;offset<list.length;offset+=20){
+  const sheet=document.createElement("section");sheet.className="print-sheet";
+  list.slice(offset,offset+20).forEach(c=>{
+   const ticket=document.createElement("article");ticket.className="qr-ticket";
+   const heading=document.createElement("div");heading.className="qr-ticket-title";heading.textContent=title;
+   const qr=document.createElement("div");qr.className="qr-ticket-code";
+   ticket.append(heading,qr);sheet.append(ticket);
+   new QRCode(qr,{text:`VCAJFOOD:${c.token}`,width:240,height:240,correctLevel:QRCode.CorrectLevel.H});
+  });
+  root.append(sheet);
+ }
+ window.setTimeout(()=>window.print(),350);
+}
 try{await refresh()}catch(e){$("genMsg").textContent="কুপনের তালিকা লোড হয়নি: "+e.message}
