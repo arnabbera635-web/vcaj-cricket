@@ -62,3 +62,13 @@ body{background:var(--sc-bg);color:var(--sc-ink)}
 .innings-compare-grid small{display:block;color:var(--sc-muted)}
 .innings-compare-grid strong{display:block;margin-top:5px;overflow-wrap:anywhere;font-size:.9rem}
 @media(max-width:560px){.player-profile-meta,.player-profile-stats{grid-template-columns:1fr 1fr}.innings-compare-grid{grid-template-columns:1fr}}
+
+/* Additional live scorecard metrics */
+#scorerApp #battingCard table,#scorerApp #bowlingCard table{font-variant-numeric:tabular-nums}
+#scorerApp #battingCard th,#scorerApp #battingCard td,#scorerApp #bowlingCard th,#scorerApp #bowlingCard td{white-space:nowrap}
+#scorerApp #rrr{font-size:clamp(.9rem,1.8vw,1.15rem);line-height:1.45}
+@media(max-width:650px){
+ #scorerApp #battingCard,#scorerApp #bowlingCard{overflow-x:auto}
+ #scorerApp #battingCard table,#scorerApp #bowlingCard table{min-width:480px}
+ #scorerApp #rrr{font-size:.88rem}
+}
