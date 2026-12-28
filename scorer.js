@@ -68,8 +68,8 @@ window.addEventListener('offline',()=>{cloudOnline=false;setNetworkBadge();});
 setInterval(()=>{syncPending();},15000);
 function render(){if(!state)return;const target=Number(state.target||0);$("matchTitle").textContent=`${state.battingTeam} vs ${state.bowlingTeam}`;$("battingTeam").textContent=state.battingTeam;$("score").textContent=`${state.score||0}/${state.wickets||0}`;$("oversText").textContent=`${ballsText(state.legalBalls)} / ${state.maxOvers||15} overs`;$("crr").textContent=`CRR ${state.legalBalls?(state.score/(state.legalBalls/6)).toFixed(2):"0.00"}`;const rrr=target>0&&state.legalBalls<Number(state.maxOvers||15)*6?((target-state.score)/((Number(state.maxOvers||15)*6-state.legalBalls)/6)):0;$("rrr").textContent=target?`Target ${target} • RRR ${Math.max(0,rrr).toFixed(2)}`:`Target —`;$("matchMeta").textContent=`${state.season||2026} • ${state.stageName||"Match"} • ${state.status||"LIVE"}`;
  const ss=$("striker"),ns=$("nonStriker"),bw=$("bowler");ss.innerHTML=ns.innerHTML=bw.innerHTML="";(state.players||[]).forEach(p=>{const o=new Option(`${p.name}${p.out?" (OUT)":""}`,p.id);ss.add(o.cloneNode(true));ns.add(o.cloneNode(true));});(state.bowlers||[]).forEach(p=>bw.add(new Option(p.name,p.id)));ss.value=state.striker;ns.value=state.nonStriker;bw.value=state.bowler;renderLiveNameEditor();$("batInfo").textContent=`${state.players?.find(p=>p.id===state.striker)?.runs||0} runs`;$("bowlInfo").textContent=`${state.bowlers?.find(p=>p.id===state.bowler)?.wickets||0} wicket(s)`;$("freeHitBadge").classList.toggle("hidden",!state.freeHit);$("bowlerChangeMsg").textContent=state.bowlerChangeRequired?`ওভার শেষ — নতুন বোলার নির্বাচন করুন (আগের: ${state.bowlers?.find(p=>p.id===state.bowler)?.name||""})`:`${state.freeHit?"FREE HIT • ":""}বর্তমান বোলার: ${state.bowlers?.find(p=>p.id===state.bowler)?.name||""}`;
- $("battingCard").innerHTML=`<table><tr><th>ব্যাটার</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${(state.players||[]).map(p=>`<tr><td>${esc(p.name)}${p.id===state.striker?" *":""}</td><td>${p.runs||0}</td><td>${p.balls||0}</td><td>${p.fours||0}</td><td>${p.sixes||0}</td></tr>`).join("")}</table>`;
- $("bowlingCard").innerHTML=`<table><tr><th>বোলার</th><th>O</th><th>R</th><th>W</th></tr>${(state.bowlers||[]).map(p=>`<tr><td>${esc(p.name)}</td><td>${ballsText(p.balls)}</td><td>${p.runs||0}</td><td>${p.wickets||0}</td></tr>`).join("")}</table>`;
+ $("battingCard").innerHTML=`<table><tr><th>ব্যাটার</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${(state.players||[]).map(p=>`<tr><td><button type="button" class="player-profile-link" data-player-profile="${esc(p.id)}">${esc(p.name)}${p.id===state.striker?" *":""}</button></td><td>${p.runs||0}</td><td>${p.balls||0}</td><td>${p.fours||0}</td><td>${p.sixes||0}</td></tr>`).join("")}</table>`;
+ $("bowlingCard").innerHTML=`<table><tr><th>বোলার</th><th>O</th><th>R</th><th>W</th></tr>${(state.bowlers||[]).map(p=>`<tr><td><button type="button" class="player-profile-link" data-player-profile="${esc(p.id)}">${esc(p.name)}</button></td><td>${ballsText(p.balls)}</td><td>${p.runs||0}</td><td>${p.wickets||0}</td></tr>`).join("")}</table>`;
  $("commentary").innerHTML=(state.commentary||[]).slice(-40).reverse().map(x=>`<div><b>${esc(x.over)}</b> — ${esc(x.text)}</div>`).join("");
  const legalBallsNow=Number(state.legalBalls||0);
  const overIndex=legalBallsNow>0&&legalBallsNow%6===0?Math.max(0,Math.floor(legalBallsNow/6)-1):Math.floor(legalBallsNow/6);
@@ -80,7 +80,81 @@ function render(){if(!state)return;const target=Number(state.target||0);$("match
 
  $("target").value=state.target||"";$("inningsNo").textContent=state.superOver?`Super Over • Innings ${state.inningsNo}`:`Innings ${state.inningsNo} of 2`;if($("powerplayStatus"))$("powerplayStatus").textContent=powerplayLabel();if($("powerplayRuns"))$("powerplayRuns").textContent=state.powerplay?.enabled&&!state.superOver?`PP Runs: ${Number(state.powerplayRuns||0)} • Overs ${state.powerplay.startOver}-${state.powerplay.endOver}`:"Powerplay disabled";
  if(state.superOver&&typeof state.superOver!=="object")state.superOver={phase:Number(state.inningsNo)||1,scores:{[state.team1Id]:0,[state.team2Id]:0},balls:6};if(state.status==="SUPER_OVER"&&state.superOver)state.status="LIVE";if(state.striker&&state.striker===state.nonStriker){const o=(state.players||[]).find(p=>p.id!==state.striker&&!p.out);if(o)state.nonStriker=o.id}
- const done=state.status!=="LIVE",scoringLocked=done||!!state.bowlerChangeRequired;$("runButtons").querySelectorAll("button").forEach(b=>b.disabled=scoringLocked);document.querySelectorAll("[data-extra]").forEach(b=>b.disabled=scoringLocked);$("wicketBtn").disabled=scoringLocked;$("endInnings").disabled=done;$("startSecond").classList.toggle("hidden",state.status!=="INNINGS_BREAK"||state.inningsNo!==1);$("startSuper").classList.toggle("hidden",state.status!=="SUPER_OVER_READY");$("finishSuper").classList.toggle("hidden",!(state.status==="LIVE"&&!!state.superOver));$("resultBox").classList.toggle("hidden",state.status!=="COMPLETED"&&state.status!=="SUPER_OVER_READY");$("resultText").textContent=state.resultText||"";
+ const done=state.status!=="LIVE",scoringLocked=done||!!state.bowlerChangeRequired;$("runButtons").querySelectorAll("button").forEach(b=>b.disabled=scoringLocked);document.querySelectorAll("[data-extra]").forEach(b=>b.disabled=scoringLocked);$("wicketBtn").disabled=scoringLocked;$("endInnings").disabled=done;$("startSecond").classList.toggle("hidden",state.status!=="INNINGS_BREAK"||state.inningsNo!==1);$("startSuper").classList.toggle("hidden",state.status!=="SUPER_OVER_READY");$("finishSuper").classList.toggle("hidden",!(state.status==="LIVE"&&!!state.superOver));$("resultBox").classList.toggle("hidden",state.status!=="COMPLETED"&&state.status!=="SUPER_OVER_READY");$("resultText").textContent=state.resultText||"";renderInningsComparison();
+}
+function getFirstInningsSnapshot(){
+ if(!state||state.superOver||Number(state.inningsNo)!==2)return null;
+ const hist=Array.isArray(state.inningsHistory)?state.inningsHistory:[];
+ return [...hist].reverse().find(x=>Number(x.inningsNo)===1&&!x.superOver)||null;
+}
+function overEventsFor(innings,overNo){
+ return (innings?.commentary||[]).filter(e=>{
+  const raw=String(e.over??"");
+  const n=Number.parseInt(raw.split(".")[0],10);
+  return Number.isFinite(n)&&n===overNo;
+ });
+}
+function eventTeamRuns(e){
+ if(e.type==="wicket")return Number(e.batterRuns||0)+Number(e.extraRuns||0);
+ return Number(e.batterRuns||0)+Number(e.extraRuns||0);
+}
+function renderInningsComparison(){
+ const card=$("inningsCompareCard"),box=$("inningsCompareContent"),label=$("compareOverLabel");
+ if(!card||!box)return;
+ const first=getFirstInningsSnapshot();
+ if(!first){card.hidden=true;return;}
+ const currentOver=Math.floor(Number(state.legalBalls||0)/6);
+ const firstEvents=overEventsFor(first,currentOver);
+ const total=firstEvents.reduce((n,e)=>n+eventTeamRuns(e),0);
+ const wickets=firstEvents.filter(e=>e.type==="wicket").length;
+ const batters=[...new Set(firstEvents.map(e=>e.batterName||"").filter(Boolean))];
+ const bowlers=[...new Set(firstEvents.map(e=>e.bowlerName||"").filter(Boolean))];
+ const ballText=firstEvents.map(e=>{
+  if(e.type==="wicket")return "W";
+  if(e.type==="wide")return `Wd${e.extraRuns?`+${e.extraRuns}`:""}`;
+  if(e.type==="noBall")return `Nb${e.batterRuns?`+${e.batterRuns}`:""}`;
+  if(e.type==="bye")return `B${e.extraRuns||e.batterRuns||0}`;
+  if(e.type==="legBye")return `Lb${e.extraRuns||e.batterRuns||0}`;
+  return String(e.batterRuns??0);
+ }).join(" · ");
+ label.textContent=`ওভার ${currentOver+1}`;
+ box.innerHTML=firstEvents.length?`
+  <div class="innings-compare-score"><strong>${esc(first.battingTeam||"১ম ইনিংস")}</strong><span>${total}/${wickets}</span></div>
+  <div class="innings-compare-grid">
+   <div><small>বল অনুযায়ী</small><strong>${esc(ballText||"—")}</strong></div>
+   <div><small>ব্যাট করেছেন</small><strong>${esc(batters.join(", ")||"তথ্য নেই")}</strong></div>
+   <div><small>বোলার</small><strong>${esc(bowlers.join(", ")||"তথ্য নেই")}</strong></div>
+  </div>`:`<p class="muted">১ম ইনিংসে ওভার ${currentOver+1}-এ কোনো বলের তথ্য পাওয়া যায়নি।</p>`;
+ card.hidden=false;
+}
+function profileValue(v){return v===undefined||v===null||v===""?"—":esc(String(v));}
+async function openPlayerProfile(id){
+ if(!id)return;
+ const modal=$("playerProfileModal"),content=$("playerProfileContent"),title=$("playerProfileTitle"),teamLine=$("playerProfileTeam");
+ if(!modal||!content)return;
+ const local=[...(state?.players||[]),...(state?.bowlers||[])].find(p=>p.id===id)||players.find(p=>p.id===id);
+ title.textContent=local?.name||"Player Profile";teamLine.textContent=local?.teamName||"";
+ content.innerHTML='<p class="muted">খেলোয়াড়ের তথ্য লোড হচ্ছে…</p>';modal.classList.remove("hidden");
+ try{
+  const snap=await getDoc(doc(db,"players",id));
+  const master=snap.exists()?snap.data():{};
+  const matchBat=(state?.players||[]).find(p=>p.id===id);
+  const matchBowl=(state?.bowlers||[]).find(p=>p.id===id);
+  const p={...(local||{}),...master};
+  title.textContent=p.name||local?.name||"Player Profile";
+  teamLine.textContent=p.teamName||local?.teamName||"";
+  const fields=[
+   ["ম্যাচে ব্যাটিং রান",matchBat?.runs],["ম্যাচে বল খেলেছেন",matchBat?.balls],
+   ["ম্যাচে ৪",matchBat?.fours],["ম্যাচে ৬",matchBat?.sixes],
+   ["ম্যাচে বোলিং ওভার",matchBowl?ballsText(matchBowl.balls):undefined],
+   ["ম্যাচে বোলিং রান",matchBowl?.runs],["ম্যাচে উইকেট",matchBowl?.wickets],
+   ["মোট রান",p.totalRuns],["মোট বল",p.totalBalls],["মোট ৪",p.totalFours],
+   ["মোট ৬",p.totalSixes],["মোট উইকেট",p.totalWickets],["মোট ম্যাচ",p.totalMatches],
+   ["ক্যাচ",p.fieldingCatches],["স্টাম্পিং",p.fieldingStumpings],["রান আউট",p.fieldingRunOuts]
+  ];
+  const meta=[["Player ID",p.id],["দল",p.teamName],["ভূমিকা",p.role],["জার্সি নম্বর",p.jerseyNo],["অবস্থান",p.position]];
+  content.innerHTML=`<div class="player-profile-meta">${meta.filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=="").map(x=>`<div><small>${esc(x[0])}</small><strong>${profileValue(x[1])}</strong></div>`).join("")}</div><h3>পরিসংখ্যান</h3><div class="player-profile-stats">${fields.filter(x=>x[1]!==undefined&&x[1]!==null).map(x=>`<div><small>${esc(x[0])}</small><strong>${profileValue(x[1])}</strong></div>`).join("")||'<p class="muted">এই খেলোয়াড়ের পরিসংখ্যান এখনও সংরক্ষিত নেই।</p>'}</div>`;
+ }catch(err){content.innerHTML=`<p class="muted">প্রোফাইল লোড করা যায়নি: ${esc(err?.message||err)}</p>`;}
 }
 async function save(){return safeCloudSave();}
 function selectedBatter(id){return (state.players||[]).find(p=>p.id===id);}
@@ -281,6 +355,10 @@ async function saveMember(){const name=$("memberName").value.trim();if(!name){$(
 async function deleteMember(id){const m=members.find(x=>x.id===id);if(!m||!confirm(`“${m.name||id}” সদস্যের তথ্য Delete করতে চান?`))return;try{await deleteDoc(doc(db,"members",id));await loadSetupData();}catch(e){alert(`Delete হয়নি: ${e.message}`);}}
 async function createMatch(){const t1=$("team1")?.value,t2=$("team2")?.value;if(!t1||!t2||t1===t2){if($("setupMsg"))$("setupMsg").textContent="দুটি আলাদা দল নির্বাচন করুন।";return;}const overs=oversValue();if(!overs||overs<1||overs>50){$("setupMsg").textContent="Overs 1–50 এর মধ্যে দিন।";return;}const season=Number($("season")?.value||2026),stage=$("stage")?.value||"CUSTOM",bracketKey=stage==="PRACTICE"?"":($("bracketKey")?.value||"");const ppEnabled=!!$("powerplayEnabled")?.checked,ppStart=Number($("powerplayStart")?.value||1),ppEnd=Number($("powerplayEnd")?.value||6);if(ppEnabled&&(!Number.isInteger(ppStart)||!Number.isInteger(ppEnd)||ppStart<1||ppEnd<ppStart||ppEnd>overs)){if($("setupMsg"))$("setupMsg").textContent=`Powerplay-এর ওভার ১ থেকে ${overs} এর মধ্যে দিন; শেষের ওভার শুরুর ওভারের সমান বা বেশি হতে হবে।`;return;}const powerplay={enabled:ppEnabled,startOver:ppStart,endOver:ppEnd};const a=teams.find(t=>t.id===t1),b=teams.find(t=>t.id===t2);if(!a||!b){$("setupMsg").textContent="দলগুলির তথ্য Refresh করুন।";return;}const belongs=(p,t)=>p.teamId===t.id||(p.teamName||"").trim().toLowerCase()===(t.name||"").trim().toLowerCase();const p1=players.filter(p=>belongs(p,a)),p2=players.filter(p=>belongs(p,b));if(p1.length<2||p2.length<2){$("setupMsg").textContent=`দুই দলে অন্তত ২ জন করে খেলোয়াড় প্রয়োজন। Player mapping পরীক্ষা করুন। (${a.name}: ${p1.length}, ${b.name}: ${p2.length})`;return;}let id=$("matchId")?.value.trim();if(!id)id=`${season}-${stage.toLowerCase()}-${slug(a.name)}-${slug(b.name)}`;const m=newMatch(id,t1,t2,overs,p1,p2,{season,stage,stageName:stageNames[stage]||stage,team1Name:a.name,team2Name:b.name,bracketKey,powerplay});try{await setDoc(doc(db,"matches",id),m);await setDoc(doc(db,"liveMatches",id),m);state=m;eventStack=[];localStorage.setItem("vcajActiveMatchId",id);if($("activeMatchId"))$("activeMatchId").value=id;if(unsub)unsub();unsub=onSnapshot(doc(db,"matches",id),s=>{if(s.exists()){state=s.data();render();}});render();if($("setupMsg"))$("setupMsg").textContent=`${id} তৈরি হয়েছে।`;}catch(e){if($("setupMsg"))$("setupMsg").textContent=`Match Save হয়নি: ${e.message}`;}}
 const bind=(id,event,fn)=>{const el=$(id);if(el)el.addEventListener(event,fn);};
+bind("battingCard","click",e=>{const b=e.target.closest("[data-player-profile]");if(b)openPlayerProfile(b.dataset.playerProfile);});
+bind("bowlingCard","click",e=>{const b=e.target.closest("[data-player-profile]");if(b)openPlayerProfile(b.dataset.playerProfile);});
+bind("closePlayerProfile","click",()=>$("playerProfileModal")?.classList.add("hidden"));
+bind("playerProfileModal","click",e=>{if(e.target===$("playerProfileModal"))$("playerProfileModal").classList.add("hidden");});
 bind("overs","change",()=>{$("customOvers")?.classList.toggle("hidden",$("overs")?.value!=="custom");const max=oversValue();["powerplayStart","powerplayEnd"].forEach(id=>{if($(id))$(id).max=String(max);});if($("powerplayEnd")&&Number($("powerplayEnd").value)>max)$("powerplayEnd").value=String(max);});bind("powerplayEnabled","change",()=>{["powerplayStart","powerplayEnd"].forEach(id=>{if($(id))$(id).disabled=!$("powerplayEnabled").checked;});});["powerplayStart","powerplayEnd"].forEach(id=>{if($(id))$(id).disabled=!$("powerplayEnabled")?.checked;});bind("refreshSetup","click",loadSetupData);
 bind("addTeam","click",async()=>{const name=$("newTeamName")?.value.trim(),shortName=$("newTeamShort")?.value.trim();if(!name){if($("teamMsg"))$("teamMsg").textContent="দলের নাম দিন।";return;}if(teams.length>=16){if($("teamMsg"))$("teamMsg").textContent="১৬টি দলের সীমা পূর্ণ হয়েছে।";return;}const id=`team-${Date.now()}`;try{await setDoc(doc(db,"teams",id),{id,name,shortName,playersCount:0,season:2026,createdAt:serverTimestamp()});if($("newTeamName"))$("newTeamName").value="";if($("newTeamShort"))$("newTeamShort").value="";if($("teamMsg"))$("teamMsg").textContent="দল Save হয়েছে।";await loadSetupData();}catch(e){if($("teamMsg"))$("teamMsg").textContent=`Save হয়নি: ${e.message}`;}});
 bind("addPlayer","click",async()=>{const name=$("newPlayerName")?.value.trim(),teamId=$("newPlayerTeam")?.value;if(!name||!teamId){if($("playerMsg"))$("playerMsg").textContent="নাম ও দল নির্বাচন করুন।";return;}const id=`player-${Date.now()}`,team=teams.find(t=>t.id===teamId);try{await setDoc(doc(db,"players",id),{id,name,teamId,teamName:team?.name||"",totalRuns:0,totalBalls:0,totalFours:0,totalSixes:0,totalMatches:0,totalWickets:0,createdAt:serverTimestamp()});if(team)await setDoc(doc(db,"teams",teamId),{playersCount:(team.playersCount||0)+1},{merge:true});if($("newPlayerName"))$("newPlayerName").value="";if($("playerMsg"))$("playerMsg").textContent="খেলোয়াড় Save হয়েছে।";await loadSetupData();}catch(e){if($("playerMsg"))$("playerMsg").textContent=`Save হয়নি: ${e.message}`;}});
