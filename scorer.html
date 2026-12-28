@@ -103,8 +103,8 @@
   <h3>EXTRAS / WICKET</h3>
   <div class="admin-actions">
    <button id="wideOpen" type="button">Wide</button><button id="noBallOpen" type="button">No Ball</button>
-   <button data-extra="bye" data-value="1">Bye 1</button><button data-extra="bye" data-value="2">Bye 2</button>
-   <button data-extra="legBye" data-value="1">Leg Bye 1</button><button data-extra="legBye" data-value="2">Leg Bye 2</button>
+   <button data-extra="bye" data-value="1">Bye 1</button><button data-extra="bye" data-value="2">Bye 2</button><button data-extra="bye" data-value="3">Bye 3</button><button data-extra="bye" data-value="4">Bye 4</button>
+   <button data-extra="legBye" data-value="1">Leg Bye 1</button><button data-extra="legBye" data-value="2">Leg Bye 2</button><button data-extra="legBye" data-value="3">Leg Bye 3</button><button data-extra="legBye" data-value="4">Leg Bye 4</button>
    <button id="wicketBtn">Wicket</button>
   </div>
   <div class="admin-actions" style="margin-top:12px">
@@ -137,28 +137,21 @@
    <option value="timedOut">Timed Out</option><option value="retiredOut">Retired Out</option>
   </select></label>
   <div id="fielderBox" class="hidden"><label id="fielderLabel" for="fielder">Catcher / Fielder</label><select id="fielder"><option value="">ফিল্ডার নির্বাচন করুন</option></select></div>
-  <div id="runOutRunsBox" class="hidden runout-scoring-box">
-   <h3>Run Out-এর বলের হিসাব</h3>
-   <label>Delivery Type
-    <select id="runOutDelivery"><option value="normal">Normal Ball</option><option value="wide">Wide</option><option value="noBall">No Ball</option></select>
-   </label>
-   <label>রান কীভাবে হয়েছে?
-    <select id="runOutRunType"><option value="bat">Bat Runs</option><option value="bye">Bye</option><option value="legBye">Leg Bye</option><option value="wide">Wide / Keeper Miss / Overthrow</option></select>
-   </label>
+  <div id="runOutRunsBox" class="hidden">
    <label>Run Out হওয়ার আগে সম্পন্ন রান
     <select id="runOutRuns">
      <option value="0">০ রান</option><option value="1">১ রান</option><option value="2">২ রান</option>
-     <option value="3">৩ রান</option><option value="4">৪ রান / Boundary</option><option value="5">৫ রান</option><option value="6">৬ রান / Boundary</option>
+     <option value="3">৩ রান</option><option value="4">৪ রান</option><option value="5">৫ রান</option><option value="6">৬ রান</option>
     </select>
    </label>
-   <p id="runOutScoringHelp" class="muted">Normal Ball-এ Bat Runs নির্বাচিত থাকলে রান ব্যাটারের নামে যোগ হবে।</p>
+   <small class="muted">এখানে সম্পন্ন রান দলের স্কোরে এবং বলের মুখোমুখি ব্যাটারের রান হিসেবে যোগ হবে।</small>
   </div>
   <div class="admin-actions"><button id="confirmWicket">Confirm Wicket</button><button id="cancelWicket">Cancel</button></div>
  </div>
 </div>
 
 <script type="module">
-import {bindLogout} from "./admin.js"; bindLogout(); await import("./scorer.js?v=scorebook-runout-v2");
+import {bindLogout} from "./admin.js"; bindLogout(); await import("./scorer.js?v=combined-features-1");
 </script>
   <script src="vcaj-enhance.js" defer></script>
 </body>
