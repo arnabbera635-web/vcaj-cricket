@@ -27,8 +27,8 @@
   <div class="powerplay-settings">
    <label class="powerplay-toggle"><span>Powerplay</span><span class="powerplay-check"><input id="powerplayEnabled" type="checkbox" checked> চালু</span></label>
    <label>শুরুর ওভার<input id="powerplayStart" type="number" min="1" max="15" value="1"></label>
-   <label>শেষের ওভার<input id="powerplayEnd" type="number" min="1" max="15" value="3"></label>
-   <p class="muted powerplay-help">ম্যাচ তৈরি করার আগে Powerplay-এর ওভার নির্ধারণ করুন। উদাহরণ: ১–৩ মানে প্রথম ৩ ওভার।</p>
+   <label>শেষের ওভার<input id="powerplayEnd" type="number" min="1" max="15" value="6"></label>
+   <p class="muted powerplay-help">ম্যাচ তৈরি করার আগে Powerplay-এর ওভার নির্ধারণ করুন। উদাহরণ: ১–৬ মানে প্রথম ৬ ওভার।</p>
   </div>
   <label>প্রথম দল<select id="team1"><option value="">প্রথম দল</option></select></label>
   <label>দ্বিতীয় দল<select id="team2"><option value="">দ্বিতীয় দল</option></select></label>
@@ -76,10 +76,7 @@
  <section class="scoreboard-over-panel" aria-label="Current over">
   <div class="scoreboard-over-heading"><strong>THIS OVER</strong><span id="thisOverLabel">Over 1</span></div>
   <div id="thisOverBalls" class="scoreboard-over-balls"><span class="over-empty">এখনও কোনো বল হয়নি</span></div>
- </section>
- <section class="card innings-compare-card" id="inningsCompareCard" hidden>
-  <div class="innings-compare-head"><div><h3>১ম ইনিংসের একই ওভারের তুলনা</h3><p class="muted">বর্তমান ২য় ইনিংসের ওভারের সঙ্গে ১ম ইনিংসের একই ওভার</p></div><span id="compareOverLabel" class="pill">—</span></div>
-  <div id="inningsCompareContent"></div>
+  <section id="firstInningsOverCompare" class="first-innings-compare hidden" aria-live="polite"></section>
  </section>
 
  <div class="grid three" style="margin-top:16px">
@@ -130,7 +127,7 @@
 </section>
 </main>
 
-<div id="extraRunsModal" class="modal hidden"><div class="modal-content card extra-runs-picker"><h2 id="extraRunsTitle">Extra রান নির্বাচন করুন</h2><p id="extraRunsHelp" class="muted"></p><div id="noBallRunType" class="extra-run-types hidden"><label><input type="radio" name="noBallRunType" value="bye" checked> Bye</label><label><input type="radio" name="noBallRunType" value="legBye"> Leg Bye</label><label><input type="radio" name="noBallRunType" value="bat"> ব্যাটে রান</label></div><div id="extraRunOutChoice" class="extra-run-types"><label><input id="extraRunOutCheck" type="checkbox"> একই বলে Run Out-ও হয়েছে (একসঙ্গে নির্বাচন)</label></div><div class="extra-run-grid"><button type="button" data-extra-runs="0">শুধু ১ রান penalty</button><button type="button" data-extra-runs="1">১ অতিরিক্ত রান</button><button type="button" data-extra-runs="2">২ অতিরিক্ত রান</button><button type="button" data-extra-runs="3">৩ অতিরিক্ত রান</button><button type="button" data-extra-runs="4">৪ অতিরিক্ত রান</button><button type="button" data-extra-runs="5">৫ অতিরিক্ত রান</button><button type="button" data-extra-runs="6">৬ অতিরিক্ত রান</button></div><div class="admin-actions"><button id="cancelExtraRuns" type="button">Cancel</button></div></div></div><div id="wicketModal" class="modal hidden">
+<div id="extraRunsModal" class="modal hidden"><div class="modal-content card extra-runs-picker"><h2 id="extraRunsTitle">Extra রান নির্বাচন করুন</h2><p id="extraRunsHelp" class="muted"></p><div id="noBallRunType" class="extra-run-types hidden"><label><input type="radio" name="noBallRunType" value="bye" checked> Bye</label><label><input type="radio" name="noBallRunType" value="legBye"> Leg Bye</label><label><input type="radio" name="noBallRunType" value="bat"> ব্যাটে রান</label></div><div class="extra-run-grid"><button type="button" data-extra-runs="0">শুধু ১ রান penalty</button><button type="button" data-extra-runs="1">১ অতিরিক্ত রান</button><button type="button" data-extra-runs="2">২ অতিরিক্ত রান</button><button type="button" data-extra-runs="3">৩ অতিরিক্ত রান</button><button type="button" data-extra-runs="4">৪ অতিরিক্ত রান</button><button type="button" data-extra-runs="5">৫ অতিরিক্ত রান</button><button type="button" data-extra-runs="6">৬ অতিরিক্ত রান</button></div><div class="admin-actions"><button id="cancelExtraRuns" type="button">Cancel</button></div></div></div><div id="wicketModal" class="modal hidden">
  <div class="modal-content card">
   <h2>Wicket</h2>
   <label>Dismissed batter<select id="dismissedBatter"></select></label>
@@ -146,9 +143,7 @@
     <select id="runOutRuns">
      <option value="0">০ রান</option><option value="1">১ রান</option><option value="2">২ রান</option>
      <option value="3">৩ রান</option><option value="4">৪ রান</option><option value="5">৫ রান</option><option value="6">৬ রান</option>
-    </select></label>
-   <label>Delivery Type
-    <select id="runOutDelivery"><option value="normal">Normal Ball</option><option value="wide">Wide</option><option value="noBall">No Ball</option></select>
+    </select>
    </label>
    <small class="muted">এখানে সম্পন্ন রান দলের স্কোরে এবং বলের মুখোমুখি ব্যাটারের রান হিসেবে যোগ হবে।</small>
   </div>
@@ -156,16 +151,8 @@
  </div>
 </div>
 
-<div id="playerProfileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="playerProfileTitle">
- <div class="modal-content card player-profile-modal">
-  <div class="player-profile-head"><h2 id="playerProfileTitle">Player Profile</h2><button id="closePlayerProfile" type="button" aria-label="Close">✕</button></div>
-  <p id="playerProfileTeam" class="muted"></p>
-  <div id="playerProfileContent"><p class="muted">খেলোয়াড়ের তথ্য লোড হচ্ছে…</p></div>
- </div>
-</div>
-
 <script type="module">
-import {bindLogout} from "./admin.js"; bindLogout(); await import("./scorer.js?v=player-profile-innings-compare-1");
+import {bindLogout} from "./admin.js"; bindLogout(); await import("./scorer.js?v=no-ball-penalty-fix-1");
 </script>
   <script src="vcaj-enhance.js" defer></script>
 </body>
