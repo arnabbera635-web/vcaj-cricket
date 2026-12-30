@@ -76,7 +76,6 @@
  <section class="scoreboard-over-panel" aria-label="Current over">
   <div class="scoreboard-over-heading"><strong>THIS OVER</strong><span id="thisOverLabel">Over 1</span></div>
   <div id="thisOverBalls" class="scoreboard-over-balls"><span class="over-empty">এখনও কোনো বল হয়নি</span></div>
-  <section id="firstInningsOverCompare" class="first-innings-compare hidden" aria-live="polite"></section>
  </section>
 
  <div class="grid three" style="margin-top:16px">
@@ -104,8 +103,8 @@
   <h3>EXTRAS / WICKET</h3>
   <div class="admin-actions">
    <button id="wideOpen" type="button">Wide</button><button id="noBallOpen" type="button">No Ball</button>
-   <button data-extra="bye" data-value="1">Bye 1</button><button data-extra="bye" data-value="2">Bye 2</button><button data-extra="bye" data-value="3">Bye 3</button><button data-extra="bye" data-value="4">Bye 4</button>
-   <button data-extra="legBye" data-value="1">Leg Bye 1</button><button data-extra="legBye" data-value="2">Leg Bye 2</button><button data-extra="legBye" data-value="3">Leg Bye 3</button><button data-extra="legBye" data-value="4">Leg Bye 4</button>
+   <button data-extra="bye" data-value="1">Bye 1</button><button data-extra="bye" data-value="2">Bye 2</button>
+   <button data-extra="legBye" data-value="1">Leg Bye 1</button><button data-extra="legBye" data-value="2">Leg Bye 2</button>
    <button id="wicketBtn">Wicket</button>
   </div>
   <div class="admin-actions" style="margin-top:12px">
@@ -152,7 +151,7 @@
 </div>
 
 <script type="module">
-import {bindLogout} from "./admin.js"; bindLogout(); await import("./scorer.js?v=no-ball-penalty-fix-1");
+import {bindLogout} from "./admin.js"; bindLogout(); await import("./scorer.js?v=member1");
 </script>
   <script src="vcaj-enhance.js" defer></script>
 </body>

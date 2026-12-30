@@ -40,24 +40,3 @@ body{background:var(--sc-bg);color:var(--sc-ink)}
 .legbye-run-grid button:active{transform:scale(.97);background:#edf5ef}
 .extra-runs-picker{max-width:520px}.extra-run-types{display:flex;gap:16px;flex-wrap:wrap;padding:10px;margin:12px 0;background:#f5f7fa;border:1px solid #e0e6ee;border-radius:10px}.extra-run-types label{display:flex;align-items:center;gap:6px;font-weight:700}.extra-run-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.extra-run-grid button{min-height:48px;border-radius:11px;border:1.5px solid #a68a12;background:#fff;color:#554b20;font-weight:750}.extra-run-grid button:first-child{grid-column:1/-1;background:#f7f8fa;border-color:#cbd5e1}@media(max-width:480px){.extra-run-grid{grid-template-columns:1fr 1fr}}
 #runOutRunsBox{margin:12px 0;padding:12px;background:#f8fafc;border:1px solid #dce3ec;border-radius:10px}#runOutRunsBox select{min-height:42px;width:100%;margin-top:6px}#runOutRunsBox small{display:block;margin-top:6px;line-height:1.4}
-
-
-/* Click-through player profiles in the live scorer */
-#scorerApp .sc-player-link{color:#176b3a;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:700}
-#scorerApp .sc-player-link:focus-visible{outline:2px solid #176b3a;outline-offset:3px;border-radius:3px}
-
-/* First-innings same-over reference shown during second innings */
-.first-innings-compare{margin-top:12px;padding:13px 14px;border:1px solid #c9d9ce;border-left:4px solid #287a3b;border-radius:12px;background:#f4faf5;color:#183323}
-.first-innings-compare.hidden{display:none!important}
-.fic-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.fic-kicker{font-size:.68rem;font-weight:800;letter-spacing:.08em;color:#477657}
-.fic-head h3{margin:3px 0 0;font-size:1rem}
-.fic-score{text-align:right;white-space:nowrap}
-.fic-score strong{display:block;font-size:1.55rem;line-height:1.1}
-.fic-score small,.fic-grid small,.fic-note{color:#64756a;font-size:.76rem}
-.fic-balls{margin-top:10px;padding:8px 10px;background:#e8f2eb;border-radius:8px;font-size:.88rem}
-.fic-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.fic-grid p{margin:4px 0 0;line-height:1.55;overflow-wrap:anywhere}
-.fic-grid .sc-player-link{margin-right:4px}
-.fic-note{margin:9px 0 0}
-@media(max-width:520px){.fic-grid{grid-template-columns:1fr}.fic-head h3{font-size:.92rem}}
